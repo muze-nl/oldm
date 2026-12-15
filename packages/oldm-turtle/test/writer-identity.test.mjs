@@ -166,3 +166,81 @@ tap.test('empty arrays do not suppress valid falsy literal values', async t => {
 	t.equal(objects(graph, root, 'urn:text')[0].value, '')
 	t.equal(graph.length, 3)
 })
+
+tap.test('explicit labels never alias generated nodes, in either order', async t => {
+	for (const values of ['_:b1, [ <urn:q> "two" ]', '[ <urn:q> "two" ], _:b1']) {
+		const text = `<#root> <urn:p> ${values} ; <urn:again> _:b1 .
+			_:b1 <urn:q> "one" .`
+		const input = turtleParser(text, url).quads
+		const labels = objects(input, root, 'urn:p')
+		t.not(labels[0].id, labels[1].id)
+		const graph = quads(await parse(text).write())
+		const shared = objects(graph, root, 'urn:again')[0]
+		const others = objects(graph, root, 'urn:p').filter(term => term.id != shared.id)
+		t.equal(others.length, 1)
+		t.same(objects(graph, shared.id, 'urn:q').map(term => term.value), ['one'])
+		t.same(objects(graph, others[0]?.id, 'urn:q').map(term => term.value), ['two'])
+	}
+})
+
+tap.test('anonymous list cells and empty nodes avoid later labels', t => {
+	const graph = turtleParser(`
+		<#root> <urn:items> ("x" "y") ; <urn:empty> [] ; <urn:nodes> _:b1, _:b2, _:b3 .
+	`, url).quads
+	const ids = graph.filter(q => q.object.termType == 'BlankNode').map(q => q.object.id)
+	t.equal(new Set(ids).size, 6)
+	t.end()
+})
+
+tap.test('full writes retain independent blank subjects across named edits', async t => {
+	const source = parse(`
+		<#root> <urn:remove> [ <urn:private> "old" ] ; <urn:child> _:child .
+		[] <urn:tag> "anonymous"@en ; <urn:child> _:child .
+		_:child <urn:name> "Shared" .
+		_:a <urn:next> _:b . _:b <urn:next> _:a .
+	`)
+	source.delete(root, 'urn:remove')
+	source.set(root, 'urn:title', 'New')
+	const output = await source.write()
+	const graph = quads(output)
+	const tag = graph.find(q => q.predicate.id == 'urn:tag')
+	t.equal(tag?.subject.termType, 'BlankNode')
+	t.equal(tag?.object.language, 'en')
+	t.equal(objects(graph, tag?.subject.id, 'urn:child')[0]?.id,
+		objects(graph, root, 'urn:child')[0].id)
+	const cycle = graph.filter(q => q.predicate.id == 'urn:next')
+	t.equal(cycle.length, 2)
+	t.equal(cycle[0]?.subject.id, cycle[1]?.object.id)
+	t.equal(cycle[1]?.subject.id, cycle[0]?.object.id)
+	t.notMatch(output, 'old')
+	t.equal(graph.length, 7)
+	t.equal(source.data.length, 1, 'anonymous subjects stay out of the named index')
+	t.equal(await source.write(), output, 'no mutation on write')
+})
+
+tap.test('a blank subject alone can carry an RDF list and a language', async t => {
+	const source = parse('[] <urn:items> ("one" "two") ; <urn:name> "Titel"@nl .')
+	const graph = quads(await source.write())
+	t.equal(graph.length, 6)
+	t.equal(graph.find(q => q.predicate.id == 'urn:name')?.object.language, 'nl')
+	t.equal(graph.filter(q => q.predicate.id == rdf+'first').length, 2)
+})
+
+tap.test('lists used as subjects keep their cells and other properties', async t => {
+	const source = parse('("one" "two") <urn:tag> "list" .')
+	const graph = quads(await source.write())
+	const head = graph.find(q => q.predicate.id == 'urn:tag')?.subject
+	t.equal(graph.length, 5)
+	t.equal(objects(graph, head?.id, rdf+'first')[0]?.value, 'one')
+	const tail = objects(graph, head?.id, rdf+'rest')[0]
+	t.equal(objects(graph, tail?.id, rdf+'first')[0]?.value, 'two')
+})
+
+tap.test('writing selected subjects excludes independent statements', async t => {
+	const source = parse('<#root> <urn:title> "Title" . [] <urn:secret> "Private" .')
+	const selection = Object.create(source)
+	selection.subjects = {[root]: source.get(root)}
+	const graph = quads(await turtleWriter(selection))
+	t.equal(graph.length, 1)
+	t.equal(objects(graph, root, 'urn:title')[0]?.value, 'Title')
+})

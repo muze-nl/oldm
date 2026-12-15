@@ -1,6 +1,6 @@
 {
   "name": "@muze-nl/oldm-core",
-  "version": "0.8.3",
+  "version": "0.8.4",
   "description": "Core Object - Linked Data Mapper, without parser or writer dependencies",
   "type": "module",
   "main": "src/oldm.mjs",

@@ -37,7 +37,7 @@ class TurtleParser {
 	#url
 	#base
 	#position = 0
-	#blankNode = 0
+	#anonymous = []
 	#quads = []
 	#prefixes = Object.create(null)
 	#blankNodes = Object.create(null)
@@ -61,6 +61,14 @@ class TurtleParser {
 			} else {
 				this.parseTriples()
 			}
+		}
+		// A label can appear after [] or a list. Wait until all explicit
+		// labels are known before assigning IDs to generated terms.
+		let number = 0
+		for (const node of this.#anonymous) {
+			do {
+				node.id = `b${++number}`
+			} while (this.#blankNodes[node.id])
 		}
 		return {
 			quads: this.#quads,
@@ -421,7 +429,9 @@ class TurtleParser {
 	}
 
 	newBlankNode() {
-		return blankNode(`b${++this.#blankNode}`)
+		const node = blankNode()
+		this.#anonymous.push(node)
+		return node
 	}
 
 	looksLikePrefixedName() {
@@ -514,7 +524,11 @@ class TurtleWriter {
 	}
 
 	write() {
-		this.countAnonymousReferences()
+		const roots = this.#source.anonymousSubjects ?? []
+		this.countAnonymousReferences(roots)
+		for (const root of roots) {
+			this.blankNodeID(root)
+		}
 		const lines = []
 		for (const [id, subject] of Object.entries(this.#source.subjects)) {
 			const properties = this.getProperties(subject)
@@ -546,10 +560,13 @@ class TurtleWriter {
 		return [...declarations, '', ...lines].join('\n').trim()+'\n'
 	}
 
-	countAnonymousReferences() {
+	countAnonymousReferences(roots) {
 		const visited = new WeakSet()
 		const pending = Object.values(this.#source.subjects)
 			.flatMap(subject => Object.values(subject))
+		for (const root of roots) {
+			pending.push(root)
+		}
 		while (pending.length) {
 			const value = pending.pop()
 			if (value instanceof NamedNode) {

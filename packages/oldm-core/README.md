@@ -183,6 +183,14 @@ graph.context.data     // combined subjects from the whole context
 graph.context.get(id)  // merged subject from the whole context
 ```
 
+Full document writes also preserve blank subjects that were unreachable
+from any named subject when the graph was parsed. For example, an unrelated
+`[] <urn:tag> "draft" .` survives an edit to a named person. The graph
+keeps these subjects in `graph.anonymousSubjects`, separate from the named
+index. Removing a named subject's last link to its own anonymous value
+still removes that value from the output. When exporting selected subjects,
+give the writer a separate view containing only those subjects.
+
 For source-aware writes, use the graph-specific helpers when you know the resource you want to edit:
 
 ```javascript
