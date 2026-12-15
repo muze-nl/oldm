@@ -1,1813 +1,9 @@
 (() => {
-  var __create = Object.create;
   var __defProp = Object.defineProperty;
-  var __getOwnPropDesc = Object.getOwnPropertyDescriptor;
-  var __getOwnPropNames = Object.getOwnPropertyNames;
-  var __getProtoOf = Object.getPrototypeOf;
-  var __hasOwnProp = Object.prototype.hasOwnProperty;
-  var __commonJS = (cb, mod) => function __require() {
-    try {
-      return mod || (0, cb[__getOwnPropNames(cb)[0]])((mod = { exports: {} }).exports, mod), mod.exports;
-    } catch (e) {
-      throw mod = 0, e;
-    }
-  };
   var __export = (target, all) => {
     for (var name in all)
       __defProp(target, name, { get: all[name], enumerable: true });
   };
-  var __copyProps = (to, from, except, desc) => {
-    if (from && typeof from === "object" || typeof from === "function") {
-      for (let key of __getOwnPropNames(from))
-        if (!__hasOwnProp.call(to, key) && key !== except)
-          __defProp(to, key, { get: () => from[key], enumerable: !(desc = __getOwnPropDesc(from, key)) || desc.enumerable });
-    }
-    return to;
-  };
-  var __toESM = (mod, isNodeMode, target) => (target = mod != null ? __create(__getProtoOf(mod)) : {}, __copyProps(
-    // If the importer is in node compatibility mode or this is not an ESM
-    // file that has been converted to a CommonJS file using a Babel-
-    // compatible transform (i.e. "__esModule" has not been set), then set
-    // "default" to the CommonJS "module.exports" for node compatibility.
-    isNodeMode || !mod || !mod.__esModule ? __defProp(target, "default", { value: mod, enumerable: true }) : target,
-    mod
-  ));
-
-  // ../../node_modules/base64-js/index.js
-  var require_base64_js = __commonJS({
-    "../../node_modules/base64-js/index.js"(exports) {
-      "use strict";
-      exports.byteLength = byteLength;
-      exports.toByteArray = toByteArray;
-      exports.fromByteArray = fromByteArray;
-      var lookup = [];
-      var revLookup = [];
-      var Arr = typeof Uint8Array !== "undefined" ? Uint8Array : Array;
-      var code = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
-      for (i = 0, len = code.length; i < len; ++i) {
-        lookup[i] = code[i];
-        revLookup[code.charCodeAt(i)] = i;
-      }
-      var i;
-      var len;
-      revLookup["-".charCodeAt(0)] = 62;
-      revLookup["_".charCodeAt(0)] = 63;
-      function getLens(b64) {
-        var len2 = b64.length;
-        if (len2 % 4 > 0) {
-          throw new Error("Invalid string. Length must be a multiple of 4");
-        }
-        var validLen = b64.indexOf("=");
-        if (validLen === -1) validLen = len2;
-        var placeHoldersLen = validLen === len2 ? 0 : 4 - validLen % 4;
-        return [validLen, placeHoldersLen];
-      }
-      function byteLength(b64) {
-        var lens = getLens(b64);
-        var validLen = lens[0];
-        var placeHoldersLen = lens[1];
-        return (validLen + placeHoldersLen) * 3 / 4 - placeHoldersLen;
-      }
-      function _byteLength(b64, validLen, placeHoldersLen) {
-        return (validLen + placeHoldersLen) * 3 / 4 - placeHoldersLen;
-      }
-      function toByteArray(b64) {
-        var tmp;
-        var lens = getLens(b64);
-        var validLen = lens[0];
-        var placeHoldersLen = lens[1];
-        var arr = new Arr(_byteLength(b64, validLen, placeHoldersLen));
-        var curByte = 0;
-        var len2 = placeHoldersLen > 0 ? validLen - 4 : validLen;
-        var i2;
-        for (i2 = 0; i2 < len2; i2 += 4) {
-          tmp = revLookup[b64.charCodeAt(i2)] << 18 | revLookup[b64.charCodeAt(i2 + 1)] << 12 | revLookup[b64.charCodeAt(i2 + 2)] << 6 | revLookup[b64.charCodeAt(i2 + 3)];
-          arr[curByte++] = tmp >> 16 & 255;
-          arr[curByte++] = tmp >> 8 & 255;
-          arr[curByte++] = tmp & 255;
-        }
-        if (placeHoldersLen === 2) {
-          tmp = revLookup[b64.charCodeAt(i2)] << 2 | revLookup[b64.charCodeAt(i2 + 1)] >> 4;
-          arr[curByte++] = tmp & 255;
-        }
-        if (placeHoldersLen === 1) {
-          tmp = revLookup[b64.charCodeAt(i2)] << 10 | revLookup[b64.charCodeAt(i2 + 1)] << 4 | revLookup[b64.charCodeAt(i2 + 2)] >> 2;
-          arr[curByte++] = tmp >> 8 & 255;
-          arr[curByte++] = tmp & 255;
-        }
-        return arr;
-      }
-      function tripletToBase64(num) {
-        return lookup[num >> 18 & 63] + lookup[num >> 12 & 63] + lookup[num >> 6 & 63] + lookup[num & 63];
-      }
-      function encodeChunk(uint8, start, end) {
-        var tmp;
-        var output = [];
-        for (var i2 = start; i2 < end; i2 += 3) {
-          tmp = (uint8[i2] << 16 & 16711680) + (uint8[i2 + 1] << 8 & 65280) + (uint8[i2 + 2] & 255);
-          output.push(tripletToBase64(tmp));
-        }
-        return output.join("");
-      }
-      function fromByteArray(uint8) {
-        var tmp;
-        var len2 = uint8.length;
-        var extraBytes = len2 % 3;
-        var parts2 = [];
-        var maxChunkLength = 16383;
-        for (var i2 = 0, len22 = len2 - extraBytes; i2 < len22; i2 += maxChunkLength) {
-          parts2.push(encodeChunk(uint8, i2, i2 + maxChunkLength > len22 ? len22 : i2 + maxChunkLength));
-        }
-        if (extraBytes === 1) {
-          tmp = uint8[len2 - 1];
-          parts2.push(
-            lookup[tmp >> 2] + lookup[tmp << 4 & 63] + "=="
-          );
-        } else if (extraBytes === 2) {
-          tmp = (uint8[len2 - 2] << 8) + uint8[len2 - 1];
-          parts2.push(
-            lookup[tmp >> 10] + lookup[tmp >> 4 & 63] + lookup[tmp << 2 & 63] + "="
-          );
-        }
-        return parts2.join("");
-      }
-    }
-  });
-
-  // ../../node_modules/ieee754/index.js
-  var require_ieee754 = __commonJS({
-    "../../node_modules/ieee754/index.js"(exports) {
-      exports.read = function(buffer, offset, isLE, mLen, nBytes) {
-        var e, m;
-        var eLen = nBytes * 8 - mLen - 1;
-        var eMax = (1 << eLen) - 1;
-        var eBias = eMax >> 1;
-        var nBits = -7;
-        var i = isLE ? nBytes - 1 : 0;
-        var d = isLE ? -1 : 1;
-        var s = buffer[offset + i];
-        i += d;
-        e = s & (1 << -nBits) - 1;
-        s >>= -nBits;
-        nBits += eLen;
-        for (; nBits > 0; e = e * 256 + buffer[offset + i], i += d, nBits -= 8) {
-        }
-        m = e & (1 << -nBits) - 1;
-        e >>= -nBits;
-        nBits += mLen;
-        for (; nBits > 0; m = m * 256 + buffer[offset + i], i += d, nBits -= 8) {
-        }
-        if (e === 0) {
-          e = 1 - eBias;
-        } else if (e === eMax) {
-          return m ? NaN : (s ? -1 : 1) * Infinity;
-        } else {
-          m = m + Math.pow(2, mLen);
-          e = e - eBias;
-        }
-        return (s ? -1 : 1) * m * Math.pow(2, e - mLen);
-      };
-      exports.write = function(buffer, value, offset, isLE, mLen, nBytes) {
-        var e, m, c;
-        var eLen = nBytes * 8 - mLen - 1;
-        var eMax = (1 << eLen) - 1;
-        var eBias = eMax >> 1;
-        var rt = mLen === 23 ? Math.pow(2, -24) - Math.pow(2, -77) : 0;
-        var i = isLE ? 0 : nBytes - 1;
-        var d = isLE ? 1 : -1;
-        var s = value < 0 || value === 0 && 1 / value < 0 ? 1 : 0;
-        value = Math.abs(value);
-        if (isNaN(value) || value === Infinity) {
-          m = isNaN(value) ? 1 : 0;
-          e = eMax;
-        } else {
-          e = Math.floor(Math.log(value) / Math.LN2);
-          if (value * (c = Math.pow(2, -e)) < 1) {
-            e--;
-            c *= 2;
-          }
-          if (e + eBias >= 1) {
-            value += rt / c;
-          } else {
-            value += rt * Math.pow(2, 1 - eBias);
-          }
-          if (value * c >= 2) {
-            e++;
-            c /= 2;
-          }
-          if (e + eBias >= eMax) {
-            m = 0;
-            e = eMax;
-          } else if (e + eBias >= 1) {
-            m = (value * c - 1) * Math.pow(2, mLen);
-            e = e + eBias;
-          } else {
-            m = value * Math.pow(2, eBias - 1) * Math.pow(2, mLen);
-            e = 0;
-          }
-        }
-        for (; mLen >= 8; buffer[offset + i] = m & 255, i += d, m /= 256, mLen -= 8) {
-        }
-        e = e << mLen | m;
-        eLen += mLen;
-        for (; eLen > 0; buffer[offset + i] = e & 255, i += d, e /= 256, eLen -= 8) {
-        }
-        buffer[offset + i - d] |= s * 128;
-      };
-    }
-  });
-
-  // ../../node_modules/buffer/index.js
-  var require_buffer = __commonJS({
-    "../../node_modules/buffer/index.js"(exports) {
-      "use strict";
-      var base64 = require_base64_js();
-      var ieee754 = require_ieee754();
-      var customInspectSymbol = typeof Symbol === "function" && typeof Symbol["for"] === "function" ? Symbol["for"]("nodejs.util.inspect.custom") : null;
-      exports.Buffer = Buffer3;
-      exports.SlowBuffer = SlowBuffer;
-      exports.INSPECT_MAX_BYTES = 50;
-      var K_MAX_LENGTH = 2147483647;
-      exports.kMaxLength = K_MAX_LENGTH;
-      Buffer3.TYPED_ARRAY_SUPPORT = typedArraySupport();
-      if (!Buffer3.TYPED_ARRAY_SUPPORT && typeof console !== "undefined" && typeof console.error === "function") {
-        console.error(
-          "This browser lacks typed array (Uint8Array) support which is required by `buffer` v5.x. Use `buffer` v4.x if you require old browser support."
-        );
-      }
-      function typedArraySupport() {
-        try {
-          const arr = new Uint8Array(1);
-          const proto = { foo: function() {
-            return 42;
-          } };
-          Object.setPrototypeOf(proto, Uint8Array.prototype);
-          Object.setPrototypeOf(arr, proto);
-          return arr.foo() === 42;
-        } catch (e) {
-          return false;
-        }
-      }
-      Object.defineProperty(Buffer3.prototype, "parent", {
-        enumerable: true,
-        get: function() {
-          if (!Buffer3.isBuffer(this)) return void 0;
-          return this.buffer;
-        }
-      });
-      Object.defineProperty(Buffer3.prototype, "offset", {
-        enumerable: true,
-        get: function() {
-          if (!Buffer3.isBuffer(this)) return void 0;
-          return this.byteOffset;
-        }
-      });
-      function createBuffer(length) {
-        if (length > K_MAX_LENGTH) {
-          throw new RangeError('The value "' + length + '" is invalid for option "size"');
-        }
-        const buf = new Uint8Array(length);
-        Object.setPrototypeOf(buf, Buffer3.prototype);
-        return buf;
-      }
-      function Buffer3(arg, encodingOrOffset, length) {
-        if (typeof arg === "number") {
-          if (typeof encodingOrOffset === "string") {
-            throw new TypeError(
-              'The "string" argument must be of type string. Received type number'
-            );
-          }
-          return allocUnsafe(arg);
-        }
-        return from(arg, encodingOrOffset, length);
-      }
-      Buffer3.poolSize = 8192;
-      function from(value, encodingOrOffset, length) {
-        if (typeof value === "string") {
-          return fromString(value, encodingOrOffset);
-        }
-        if (ArrayBuffer.isView(value)) {
-          return fromArrayView(value);
-        }
-        if (value == null) {
-          throw new TypeError(
-            "The first argument must be one of type string, Buffer, ArrayBuffer, Array, or Array-like Object. Received type " + typeof value
-          );
-        }
-        if (isInstance(value, ArrayBuffer) || value && isInstance(value.buffer, ArrayBuffer)) {
-          return fromArrayBuffer(value, encodingOrOffset, length);
-        }
-        if (typeof SharedArrayBuffer !== "undefined" && (isInstance(value, SharedArrayBuffer) || value && isInstance(value.buffer, SharedArrayBuffer))) {
-          return fromArrayBuffer(value, encodingOrOffset, length);
-        }
-        if (typeof value === "number") {
-          throw new TypeError(
-            'The "value" argument must not be of type number. Received type number'
-          );
-        }
-        const valueOf = value.valueOf && value.valueOf();
-        if (valueOf != null && valueOf !== value) {
-          return Buffer3.from(valueOf, encodingOrOffset, length);
-        }
-        const b = fromObject(value);
-        if (b) return b;
-        if (typeof Symbol !== "undefined" && Symbol.toPrimitive != null && typeof value[Symbol.toPrimitive] === "function") {
-          return Buffer3.from(value[Symbol.toPrimitive]("string"), encodingOrOffset, length);
-        }
-        throw new TypeError(
-          "The first argument must be one of type string, Buffer, ArrayBuffer, Array, or Array-like Object. Received type " + typeof value
-        );
-      }
-      Buffer3.from = function(value, encodingOrOffset, length) {
-        return from(value, encodingOrOffset, length);
-      };
-      Object.setPrototypeOf(Buffer3.prototype, Uint8Array.prototype);
-      Object.setPrototypeOf(Buffer3, Uint8Array);
-      function assertSize(size) {
-        if (typeof size !== "number") {
-          throw new TypeError('"size" argument must be of type number');
-        } else if (size < 0) {
-          throw new RangeError('The value "' + size + '" is invalid for option "size"');
-        }
-      }
-      function alloc(size, fill, encoding) {
-        assertSize(size);
-        if (size <= 0) {
-          return createBuffer(size);
-        }
-        if (fill !== void 0) {
-          return typeof encoding === "string" ? createBuffer(size).fill(fill, encoding) : createBuffer(size).fill(fill);
-        }
-        return createBuffer(size);
-      }
-      Buffer3.alloc = function(size, fill, encoding) {
-        return alloc(size, fill, encoding);
-      };
-      function allocUnsafe(size) {
-        assertSize(size);
-        return createBuffer(size < 0 ? 0 : checked(size) | 0);
-      }
-      Buffer3.allocUnsafe = function(size) {
-        return allocUnsafe(size);
-      };
-      Buffer3.allocUnsafeSlow = function(size) {
-        return allocUnsafe(size);
-      };
-      function fromString(string, encoding) {
-        if (typeof encoding !== "string" || encoding === "") {
-          encoding = "utf8";
-        }
-        if (!Buffer3.isEncoding(encoding)) {
-          throw new TypeError("Unknown encoding: " + encoding);
-        }
-        const length = byteLength(string, encoding) | 0;
-        let buf = createBuffer(length);
-        const actual = buf.write(string, encoding);
-        if (actual !== length) {
-          buf = buf.slice(0, actual);
-        }
-        return buf;
-      }
-      function fromArrayLike(array) {
-        const length = array.length < 0 ? 0 : checked(array.length) | 0;
-        const buf = createBuffer(length);
-        for (let i = 0; i < length; i += 1) {
-          buf[i] = array[i] & 255;
-        }
-        return buf;
-      }
-      function fromArrayView(arrayView) {
-        if (isInstance(arrayView, Uint8Array)) {
-          const copy = new Uint8Array(arrayView);
-          return fromArrayBuffer(copy.buffer, copy.byteOffset, copy.byteLength);
-        }
-        return fromArrayLike(arrayView);
-      }
-      function fromArrayBuffer(array, byteOffset, length) {
-        if (byteOffset < 0 || array.byteLength < byteOffset) {
-          throw new RangeError('"offset" is outside of buffer bounds');
-        }
-        if (array.byteLength < byteOffset + (length || 0)) {
-          throw new RangeError('"length" is outside of buffer bounds');
-        }
-        let buf;
-        if (byteOffset === void 0 && length === void 0) {
-          buf = new Uint8Array(array);
-        } else if (length === void 0) {
-          buf = new Uint8Array(array, byteOffset);
-        } else {
-          buf = new Uint8Array(array, byteOffset, length);
-        }
-        Object.setPrototypeOf(buf, Buffer3.prototype);
-        return buf;
-      }
-      function fromObject(obj) {
-        if (Buffer3.isBuffer(obj)) {
-          const len = checked(obj.length) | 0;
-          const buf = createBuffer(len);
-          if (buf.length === 0) {
-            return buf;
-          }
-          obj.copy(buf, 0, 0, len);
-          return buf;
-        }
-        if (obj.length !== void 0) {
-          if (typeof obj.length !== "number" || numberIsNaN(obj.length)) {
-            return createBuffer(0);
-          }
-          return fromArrayLike(obj);
-        }
-        if (obj.type === "Buffer" && Array.isArray(obj.data)) {
-          return fromArrayLike(obj.data);
-        }
-      }
-      function checked(length) {
-        if (length >= K_MAX_LENGTH) {
-          throw new RangeError("Attempt to allocate Buffer larger than maximum size: 0x" + K_MAX_LENGTH.toString(16) + " bytes");
-        }
-        return length | 0;
-      }
-      function SlowBuffer(length) {
-        if (+length != length) {
-          length = 0;
-        }
-        return Buffer3.alloc(+length);
-      }
-      Buffer3.isBuffer = function isBuffer(b) {
-        return b != null && b._isBuffer === true && b !== Buffer3.prototype;
-      };
-      Buffer3.compare = function compare(a, b) {
-        if (isInstance(a, Uint8Array)) a = Buffer3.from(a, a.offset, a.byteLength);
-        if (isInstance(b, Uint8Array)) b = Buffer3.from(b, b.offset, b.byteLength);
-        if (!Buffer3.isBuffer(a) || !Buffer3.isBuffer(b)) {
-          throw new TypeError(
-            'The "buf1", "buf2" arguments must be one of type Buffer or Uint8Array'
-          );
-        }
-        if (a === b) return 0;
-        let x = a.length;
-        let y = b.length;
-        for (let i = 0, len = Math.min(x, y); i < len; ++i) {
-          if (a[i] !== b[i]) {
-            x = a[i];
-            y = b[i];
-            break;
-          }
-        }
-        if (x < y) return -1;
-        if (y < x) return 1;
-        return 0;
-      };
-      Buffer3.isEncoding = function isEncoding(encoding) {
-        switch (String(encoding).toLowerCase()) {
-          case "hex":
-          case "utf8":
-          case "utf-8":
-          case "ascii":
-          case "latin1":
-          case "binary":
-          case "base64":
-          case "ucs2":
-          case "ucs-2":
-          case "utf16le":
-          case "utf-16le":
-            return true;
-          default:
-            return false;
-        }
-      };
-      Buffer3.concat = function concat(list, length) {
-        if (!Array.isArray(list)) {
-          throw new TypeError('"list" argument must be an Array of Buffers');
-        }
-        if (list.length === 0) {
-          return Buffer3.alloc(0);
-        }
-        let i;
-        if (length === void 0) {
-          length = 0;
-          for (i = 0; i < list.length; ++i) {
-            length += list[i].length;
-          }
-        }
-        const buffer = Buffer3.allocUnsafe(length);
-        let pos = 0;
-        for (i = 0; i < list.length; ++i) {
-          let buf = list[i];
-          if (isInstance(buf, Uint8Array)) {
-            if (pos + buf.length > buffer.length) {
-              if (!Buffer3.isBuffer(buf)) buf = Buffer3.from(buf);
-              buf.copy(buffer, pos);
-            } else {
-              Uint8Array.prototype.set.call(
-                buffer,
-                buf,
-                pos
-              );
-            }
-          } else if (!Buffer3.isBuffer(buf)) {
-            throw new TypeError('"list" argument must be an Array of Buffers');
-          } else {
-            buf.copy(buffer, pos);
-          }
-          pos += buf.length;
-        }
-        return buffer;
-      };
-      function byteLength(string, encoding) {
-        if (Buffer3.isBuffer(string)) {
-          return string.length;
-        }
-        if (ArrayBuffer.isView(string) || isInstance(string, ArrayBuffer)) {
-          return string.byteLength;
-        }
-        if (typeof string !== "string") {
-          throw new TypeError(
-            'The "string" argument must be one of type string, Buffer, or ArrayBuffer. Received type ' + typeof string
-          );
-        }
-        const len = string.length;
-        const mustMatch = arguments.length > 2 && arguments[2] === true;
-        if (!mustMatch && len === 0) return 0;
-        let loweredCase = false;
-        for (; ; ) {
-          switch (encoding) {
-            case "ascii":
-            case "latin1":
-            case "binary":
-              return len;
-            case "utf8":
-            case "utf-8":
-              return utf8ToBytes(string).length;
-            case "ucs2":
-            case "ucs-2":
-            case "utf16le":
-            case "utf-16le":
-              return len * 2;
-            case "hex":
-              return len >>> 1;
-            case "base64":
-              return base64ToBytes(string).length;
-            default:
-              if (loweredCase) {
-                return mustMatch ? -1 : utf8ToBytes(string).length;
-              }
-              encoding = ("" + encoding).toLowerCase();
-              loweredCase = true;
-          }
-        }
-      }
-      Buffer3.byteLength = byteLength;
-      function slowToString(encoding, start, end) {
-        let loweredCase = false;
-        if (start === void 0 || start < 0) {
-          start = 0;
-        }
-        if (start > this.length) {
-          return "";
-        }
-        if (end === void 0 || end > this.length) {
-          end = this.length;
-        }
-        if (end <= 0) {
-          return "";
-        }
-        end >>>= 0;
-        start >>>= 0;
-        if (end <= start) {
-          return "";
-        }
-        if (!encoding) encoding = "utf8";
-        while (true) {
-          switch (encoding) {
-            case "hex":
-              return hexSlice(this, start, end);
-            case "utf8":
-            case "utf-8":
-              return utf8Slice(this, start, end);
-            case "ascii":
-              return asciiSlice(this, start, end);
-            case "latin1":
-            case "binary":
-              return latin1Slice(this, start, end);
-            case "base64":
-              return base64Slice(this, start, end);
-            case "ucs2":
-            case "ucs-2":
-            case "utf16le":
-            case "utf-16le":
-              return utf16leSlice(this, start, end);
-            default:
-              if (loweredCase) throw new TypeError("Unknown encoding: " + encoding);
-              encoding = (encoding + "").toLowerCase();
-              loweredCase = true;
-          }
-        }
-      }
-      Buffer3.prototype._isBuffer = true;
-      function swap(b, n, m) {
-        const i = b[n];
-        b[n] = b[m];
-        b[m] = i;
-      }
-      Buffer3.prototype.swap16 = function swap16() {
-        const len = this.length;
-        if (len % 2 !== 0) {
-          throw new RangeError("Buffer size must be a multiple of 16-bits");
-        }
-        for (let i = 0; i < len; i += 2) {
-          swap(this, i, i + 1);
-        }
-        return this;
-      };
-      Buffer3.prototype.swap32 = function swap32() {
-        const len = this.length;
-        if (len % 4 !== 0) {
-          throw new RangeError("Buffer size must be a multiple of 32-bits");
-        }
-        for (let i = 0; i < len; i += 4) {
-          swap(this, i, i + 3);
-          swap(this, i + 1, i + 2);
-        }
-        return this;
-      };
-      Buffer3.prototype.swap64 = function swap64() {
-        const len = this.length;
-        if (len % 8 !== 0) {
-          throw new RangeError("Buffer size must be a multiple of 64-bits");
-        }
-        for (let i = 0; i < len; i += 8) {
-          swap(this, i, i + 7);
-          swap(this, i + 1, i + 6);
-          swap(this, i + 2, i + 5);
-          swap(this, i + 3, i + 4);
-        }
-        return this;
-      };
-      Buffer3.prototype.toString = function toString() {
-        const length = this.length;
-        if (length === 0) return "";
-        if (arguments.length === 0) return utf8Slice(this, 0, length);
-        return slowToString.apply(this, arguments);
-      };
-      Buffer3.prototype.toLocaleString = Buffer3.prototype.toString;
-      Buffer3.prototype.equals = function equals(b) {
-        if (!Buffer3.isBuffer(b)) throw new TypeError("Argument must be a Buffer");
-        if (this === b) return true;
-        return Buffer3.compare(this, b) === 0;
-      };
-      Buffer3.prototype.inspect = function inspect() {
-        let str = "";
-        const max = exports.INSPECT_MAX_BYTES;
-        str = this.toString("hex", 0, max).replace(/(.{2})/g, "$1 ").trim();
-        if (this.length > max) str += " ... ";
-        return "<Buffer " + str + ">";
-      };
-      if (customInspectSymbol) {
-        Buffer3.prototype[customInspectSymbol] = Buffer3.prototype.inspect;
-      }
-      Buffer3.prototype.compare = function compare(target, start, end, thisStart, thisEnd) {
-        if (isInstance(target, Uint8Array)) {
-          target = Buffer3.from(target, target.offset, target.byteLength);
-        }
-        if (!Buffer3.isBuffer(target)) {
-          throw new TypeError(
-            'The "target" argument must be one of type Buffer or Uint8Array. Received type ' + typeof target
-          );
-        }
-        if (start === void 0) {
-          start = 0;
-        }
-        if (end === void 0) {
-          end = target ? target.length : 0;
-        }
-        if (thisStart === void 0) {
-          thisStart = 0;
-        }
-        if (thisEnd === void 0) {
-          thisEnd = this.length;
-        }
-        if (start < 0 || end > target.length || thisStart < 0 || thisEnd > this.length) {
-          throw new RangeError("out of range index");
-        }
-        if (thisStart >= thisEnd && start >= end) {
-          return 0;
-        }
-        if (thisStart >= thisEnd) {
-          return -1;
-        }
-        if (start >= end) {
-          return 1;
-        }
-        start >>>= 0;
-        end >>>= 0;
-        thisStart >>>= 0;
-        thisEnd >>>= 0;
-        if (this === target) return 0;
-        let x = thisEnd - thisStart;
-        let y = end - start;
-        const len = Math.min(x, y);
-        const thisCopy = this.slice(thisStart, thisEnd);
-        const targetCopy = target.slice(start, end);
-        for (let i = 0; i < len; ++i) {
-          if (thisCopy[i] !== targetCopy[i]) {
-            x = thisCopy[i];
-            y = targetCopy[i];
-            break;
-          }
-        }
-        if (x < y) return -1;
-        if (y < x) return 1;
-        return 0;
-      };
-      function bidirectionalIndexOf(buffer, val, byteOffset, encoding, dir) {
-        if (buffer.length === 0) return -1;
-        if (typeof byteOffset === "string") {
-          encoding = byteOffset;
-          byteOffset = 0;
-        } else if (byteOffset > 2147483647) {
-          byteOffset = 2147483647;
-        } else if (byteOffset < -2147483648) {
-          byteOffset = -2147483648;
-        }
-        byteOffset = +byteOffset;
-        if (numberIsNaN(byteOffset)) {
-          byteOffset = dir ? 0 : buffer.length - 1;
-        }
-        if (byteOffset < 0) byteOffset = buffer.length + byteOffset;
-        if (byteOffset >= buffer.length) {
-          if (dir) return -1;
-          else byteOffset = buffer.length - 1;
-        } else if (byteOffset < 0) {
-          if (dir) byteOffset = 0;
-          else return -1;
-        }
-        if (typeof val === "string") {
-          val = Buffer3.from(val, encoding);
-        }
-        if (Buffer3.isBuffer(val)) {
-          if (val.length === 0) {
-            return -1;
-          }
-          return arrayIndexOf(buffer, val, byteOffset, encoding, dir);
-        } else if (typeof val === "number") {
-          val = val & 255;
-          if (typeof Uint8Array.prototype.indexOf === "function") {
-            if (dir) {
-              return Uint8Array.prototype.indexOf.call(buffer, val, byteOffset);
-            } else {
-              return Uint8Array.prototype.lastIndexOf.call(buffer, val, byteOffset);
-            }
-          }
-          return arrayIndexOf(buffer, [val], byteOffset, encoding, dir);
-        }
-        throw new TypeError("val must be string, number or Buffer");
-      }
-      function arrayIndexOf(arr, val, byteOffset, encoding, dir) {
-        let indexSize = 1;
-        let arrLength = arr.length;
-        let valLength = val.length;
-        if (encoding !== void 0) {
-          encoding = String(encoding).toLowerCase();
-          if (encoding === "ucs2" || encoding === "ucs-2" || encoding === "utf16le" || encoding === "utf-16le") {
-            if (arr.length < 2 || val.length < 2) {
-              return -1;
-            }
-            indexSize = 2;
-            arrLength /= 2;
-            valLength /= 2;
-            byteOffset /= 2;
-          }
-        }
-        function read(buf, i2) {
-          if (indexSize === 1) {
-            return buf[i2];
-          } else {
-            return buf.readUInt16BE(i2 * indexSize);
-          }
-        }
-        let i;
-        if (dir) {
-          let foundIndex = -1;
-          for (i = byteOffset; i < arrLength; i++) {
-            if (read(arr, i) === read(val, foundIndex === -1 ? 0 : i - foundIndex)) {
-              if (foundIndex === -1) foundIndex = i;
-              if (i - foundIndex + 1 === valLength) return foundIndex * indexSize;
-            } else {
-              if (foundIndex !== -1) i -= i - foundIndex;
-              foundIndex = -1;
-            }
-          }
-        } else {
-          if (byteOffset + valLength > arrLength) byteOffset = arrLength - valLength;
-          for (i = byteOffset; i >= 0; i--) {
-            let found = true;
-            for (let j = 0; j < valLength; j++) {
-              if (read(arr, i + j) !== read(val, j)) {
-                found = false;
-                break;
-              }
-            }
-            if (found) return i;
-          }
-        }
-        return -1;
-      }
-      Buffer3.prototype.includes = function includes(val, byteOffset, encoding) {
-        return this.indexOf(val, byteOffset, encoding) !== -1;
-      };
-      Buffer3.prototype.indexOf = function indexOf(val, byteOffset, encoding) {
-        return bidirectionalIndexOf(this, val, byteOffset, encoding, true);
-      };
-      Buffer3.prototype.lastIndexOf = function lastIndexOf(val, byteOffset, encoding) {
-        return bidirectionalIndexOf(this, val, byteOffset, encoding, false);
-      };
-      function hexWrite(buf, string, offset, length) {
-        offset = Number(offset) || 0;
-        const remaining = buf.length - offset;
-        if (!length) {
-          length = remaining;
-        } else {
-          length = Number(length);
-          if (length > remaining) {
-            length = remaining;
-          }
-        }
-        const strLen = string.length;
-        if (length > strLen / 2) {
-          length = strLen / 2;
-        }
-        let i;
-        for (i = 0; i < length; ++i) {
-          const parsed = parseInt(string.substr(i * 2, 2), 16);
-          if (numberIsNaN(parsed)) return i;
-          buf[offset + i] = parsed;
-        }
-        return i;
-      }
-      function utf8Write(buf, string, offset, length) {
-        return blitBuffer(utf8ToBytes(string, buf.length - offset), buf, offset, length);
-      }
-      function asciiWrite(buf, string, offset, length) {
-        return blitBuffer(asciiToBytes(string), buf, offset, length);
-      }
-      function base64Write(buf, string, offset, length) {
-        return blitBuffer(base64ToBytes(string), buf, offset, length);
-      }
-      function ucs2Write(buf, string, offset, length) {
-        return blitBuffer(utf16leToBytes(string, buf.length - offset), buf, offset, length);
-      }
-      Buffer3.prototype.write = function write(string, offset, length, encoding) {
-        if (offset === void 0) {
-          encoding = "utf8";
-          length = this.length;
-          offset = 0;
-        } else if (length === void 0 && typeof offset === "string") {
-          encoding = offset;
-          length = this.length;
-          offset = 0;
-        } else if (isFinite(offset)) {
-          offset = offset >>> 0;
-          if (isFinite(length)) {
-            length = length >>> 0;
-            if (encoding === void 0) encoding = "utf8";
-          } else {
-            encoding = length;
-            length = void 0;
-          }
-        } else {
-          throw new Error(
-            "Buffer.write(string, encoding, offset[, length]) is no longer supported"
-          );
-        }
-        const remaining = this.length - offset;
-        if (length === void 0 || length > remaining) length = remaining;
-        if (string.length > 0 && (length < 0 || offset < 0) || offset > this.length) {
-          throw new RangeError("Attempt to write outside buffer bounds");
-        }
-        if (!encoding) encoding = "utf8";
-        let loweredCase = false;
-        for (; ; ) {
-          switch (encoding) {
-            case "hex":
-              return hexWrite(this, string, offset, length);
-            case "utf8":
-            case "utf-8":
-              return utf8Write(this, string, offset, length);
-            case "ascii":
-            case "latin1":
-            case "binary":
-              return asciiWrite(this, string, offset, length);
-            case "base64":
-              return base64Write(this, string, offset, length);
-            case "ucs2":
-            case "ucs-2":
-            case "utf16le":
-            case "utf-16le":
-              return ucs2Write(this, string, offset, length);
-            default:
-              if (loweredCase) throw new TypeError("Unknown encoding: " + encoding);
-              encoding = ("" + encoding).toLowerCase();
-              loweredCase = true;
-          }
-        }
-      };
-      Buffer3.prototype.toJSON = function toJSON() {
-        return {
-          type: "Buffer",
-          data: Array.prototype.slice.call(this._arr || this, 0)
-        };
-      };
-      function base64Slice(buf, start, end) {
-        if (start === 0 && end === buf.length) {
-          return base64.fromByteArray(buf);
-        } else {
-          return base64.fromByteArray(buf.slice(start, end));
-        }
-      }
-      function utf8Slice(buf, start, end) {
-        end = Math.min(buf.length, end);
-        const res = [];
-        let i = start;
-        while (i < end) {
-          const firstByte = buf[i];
-          let codePoint = null;
-          let bytesPerSequence = firstByte > 239 ? 4 : firstByte > 223 ? 3 : firstByte > 191 ? 2 : 1;
-          if (i + bytesPerSequence <= end) {
-            let secondByte, thirdByte, fourthByte, tempCodePoint;
-            switch (bytesPerSequence) {
-              case 1:
-                if (firstByte < 128) {
-                  codePoint = firstByte;
-                }
-                break;
-              case 2:
-                secondByte = buf[i + 1];
-                if ((secondByte & 192) === 128) {
-                  tempCodePoint = (firstByte & 31) << 6 | secondByte & 63;
-                  if (tempCodePoint > 127) {
-                    codePoint = tempCodePoint;
-                  }
-                }
-                break;
-              case 3:
-                secondByte = buf[i + 1];
-                thirdByte = buf[i + 2];
-                if ((secondByte & 192) === 128 && (thirdByte & 192) === 128) {
-                  tempCodePoint = (firstByte & 15) << 12 | (secondByte & 63) << 6 | thirdByte & 63;
-                  if (tempCodePoint > 2047 && (tempCodePoint < 55296 || tempCodePoint > 57343)) {
-                    codePoint = tempCodePoint;
-                  }
-                }
-                break;
-              case 4:
-                secondByte = buf[i + 1];
-                thirdByte = buf[i + 2];
-                fourthByte = buf[i + 3];
-                if ((secondByte & 192) === 128 && (thirdByte & 192) === 128 && (fourthByte & 192) === 128) {
-                  tempCodePoint = (firstByte & 15) << 18 | (secondByte & 63) << 12 | (thirdByte & 63) << 6 | fourthByte & 63;
-                  if (tempCodePoint > 65535 && tempCodePoint < 1114112) {
-                    codePoint = tempCodePoint;
-                  }
-                }
-            }
-          }
-          if (codePoint === null) {
-            codePoint = 65533;
-            bytesPerSequence = 1;
-          } else if (codePoint > 65535) {
-            codePoint -= 65536;
-            res.push(codePoint >>> 10 & 1023 | 55296);
-            codePoint = 56320 | codePoint & 1023;
-          }
-          res.push(codePoint);
-          i += bytesPerSequence;
-        }
-        return decodeCodePointsArray(res);
-      }
-      var MAX_ARGUMENTS_LENGTH = 4096;
-      function decodeCodePointsArray(codePoints) {
-        const len = codePoints.length;
-        if (len <= MAX_ARGUMENTS_LENGTH) {
-          return String.fromCharCode.apply(String, codePoints);
-        }
-        let res = "";
-        let i = 0;
-        while (i < len) {
-          res += String.fromCharCode.apply(
-            String,
-            codePoints.slice(i, i += MAX_ARGUMENTS_LENGTH)
-          );
-        }
-        return res;
-      }
-      function asciiSlice(buf, start, end) {
-        let ret = "";
-        end = Math.min(buf.length, end);
-        for (let i = start; i < end; ++i) {
-          ret += String.fromCharCode(buf[i] & 127);
-        }
-        return ret;
-      }
-      function latin1Slice(buf, start, end) {
-        let ret = "";
-        end = Math.min(buf.length, end);
-        for (let i = start; i < end; ++i) {
-          ret += String.fromCharCode(buf[i]);
-        }
-        return ret;
-      }
-      function hexSlice(buf, start, end) {
-        const len = buf.length;
-        if (!start || start < 0) start = 0;
-        if (!end || end < 0 || end > len) end = len;
-        let out = "";
-        for (let i = start; i < end; ++i) {
-          out += hexSliceLookupTable[buf[i]];
-        }
-        return out;
-      }
-      function utf16leSlice(buf, start, end) {
-        const bytes = buf.slice(start, end);
-        let res = "";
-        for (let i = 0; i < bytes.length - 1; i += 2) {
-          res += String.fromCharCode(bytes[i] + bytes[i + 1] * 256);
-        }
-        return res;
-      }
-      Buffer3.prototype.slice = function slice(start, end) {
-        const len = this.length;
-        start = ~~start;
-        end = end === void 0 ? len : ~~end;
-        if (start < 0) {
-          start += len;
-          if (start < 0) start = 0;
-        } else if (start > len) {
-          start = len;
-        }
-        if (end < 0) {
-          end += len;
-          if (end < 0) end = 0;
-        } else if (end > len) {
-          end = len;
-        }
-        if (end < start) end = start;
-        const newBuf = this.subarray(start, end);
-        Object.setPrototypeOf(newBuf, Buffer3.prototype);
-        return newBuf;
-      };
-      function checkOffset(offset, ext, length) {
-        if (offset % 1 !== 0 || offset < 0) throw new RangeError("offset is not uint");
-        if (offset + ext > length) throw new RangeError("Trying to access beyond buffer length");
-      }
-      Buffer3.prototype.readUintLE = Buffer3.prototype.readUIntLE = function readUIntLE(offset, byteLength2, noAssert) {
-        offset = offset >>> 0;
-        byteLength2 = byteLength2 >>> 0;
-        if (!noAssert) checkOffset(offset, byteLength2, this.length);
-        let val = this[offset];
-        let mul = 1;
-        let i = 0;
-        while (++i < byteLength2 && (mul *= 256)) {
-          val += this[offset + i] * mul;
-        }
-        return val;
-      };
-      Buffer3.prototype.readUintBE = Buffer3.prototype.readUIntBE = function readUIntBE(offset, byteLength2, noAssert) {
-        offset = offset >>> 0;
-        byteLength2 = byteLength2 >>> 0;
-        if (!noAssert) {
-          checkOffset(offset, byteLength2, this.length);
-        }
-        let val = this[offset + --byteLength2];
-        let mul = 1;
-        while (byteLength2 > 0 && (mul *= 256)) {
-          val += this[offset + --byteLength2] * mul;
-        }
-        return val;
-      };
-      Buffer3.prototype.readUint8 = Buffer3.prototype.readUInt8 = function readUInt8(offset, noAssert) {
-        offset = offset >>> 0;
-        if (!noAssert) checkOffset(offset, 1, this.length);
-        return this[offset];
-      };
-      Buffer3.prototype.readUint16LE = Buffer3.prototype.readUInt16LE = function readUInt16LE(offset, noAssert) {
-        offset = offset >>> 0;
-        if (!noAssert) checkOffset(offset, 2, this.length);
-        return this[offset] | this[offset + 1] << 8;
-      };
-      Buffer3.prototype.readUint16BE = Buffer3.prototype.readUInt16BE = function readUInt16BE(offset, noAssert) {
-        offset = offset >>> 0;
-        if (!noAssert) checkOffset(offset, 2, this.length);
-        return this[offset] << 8 | this[offset + 1];
-      };
-      Buffer3.prototype.readUint32LE = Buffer3.prototype.readUInt32LE = function readUInt32LE(offset, noAssert) {
-        offset = offset >>> 0;
-        if (!noAssert) checkOffset(offset, 4, this.length);
-        return (this[offset] | this[offset + 1] << 8 | this[offset + 2] << 16) + this[offset + 3] * 16777216;
-      };
-      Buffer3.prototype.readUint32BE = Buffer3.prototype.readUInt32BE = function readUInt32BE(offset, noAssert) {
-        offset = offset >>> 0;
-        if (!noAssert) checkOffset(offset, 4, this.length);
-        return this[offset] * 16777216 + (this[offset + 1] << 16 | this[offset + 2] << 8 | this[offset + 3]);
-      };
-      Buffer3.prototype.readBigUInt64LE = defineBigIntMethod(function readBigUInt64LE(offset) {
-        offset = offset >>> 0;
-        validateNumber(offset, "offset");
-        const first2 = this[offset];
-        const last = this[offset + 7];
-        if (first2 === void 0 || last === void 0) {
-          boundsError(offset, this.length - 8);
-        }
-        const lo = first2 + this[++offset] * 2 ** 8 + this[++offset] * 2 ** 16 + this[++offset] * 2 ** 24;
-        const hi = this[++offset] + this[++offset] * 2 ** 8 + this[++offset] * 2 ** 16 + last * 2 ** 24;
-        return BigInt(lo) + (BigInt(hi) << BigInt(32));
-      });
-      Buffer3.prototype.readBigUInt64BE = defineBigIntMethod(function readBigUInt64BE(offset) {
-        offset = offset >>> 0;
-        validateNumber(offset, "offset");
-        const first2 = this[offset];
-        const last = this[offset + 7];
-        if (first2 === void 0 || last === void 0) {
-          boundsError(offset, this.length - 8);
-        }
-        const hi = first2 * 2 ** 24 + this[++offset] * 2 ** 16 + this[++offset] * 2 ** 8 + this[++offset];
-        const lo = this[++offset] * 2 ** 24 + this[++offset] * 2 ** 16 + this[++offset] * 2 ** 8 + last;
-        return (BigInt(hi) << BigInt(32)) + BigInt(lo);
-      });
-      Buffer3.prototype.readIntLE = function readIntLE(offset, byteLength2, noAssert) {
-        offset = offset >>> 0;
-        byteLength2 = byteLength2 >>> 0;
-        if (!noAssert) checkOffset(offset, byteLength2, this.length);
-        let val = this[offset];
-        let mul = 1;
-        let i = 0;
-        while (++i < byteLength2 && (mul *= 256)) {
-          val += this[offset + i] * mul;
-        }
-        mul *= 128;
-        if (val >= mul) val -= Math.pow(2, 8 * byteLength2);
-        return val;
-      };
-      Buffer3.prototype.readIntBE = function readIntBE(offset, byteLength2, noAssert) {
-        offset = offset >>> 0;
-        byteLength2 = byteLength2 >>> 0;
-        if (!noAssert) checkOffset(offset, byteLength2, this.length);
-        let i = byteLength2;
-        let mul = 1;
-        let val = this[offset + --i];
-        while (i > 0 && (mul *= 256)) {
-          val += this[offset + --i] * mul;
-        }
-        mul *= 128;
-        if (val >= mul) val -= Math.pow(2, 8 * byteLength2);
-        return val;
-      };
-      Buffer3.prototype.readInt8 = function readInt8(offset, noAssert) {
-        offset = offset >>> 0;
-        if (!noAssert) checkOffset(offset, 1, this.length);
-        if (!(this[offset] & 128)) return this[offset];
-        return (255 - this[offset] + 1) * -1;
-      };
-      Buffer3.prototype.readInt16LE = function readInt16LE(offset, noAssert) {
-        offset = offset >>> 0;
-        if (!noAssert) checkOffset(offset, 2, this.length);
-        const val = this[offset] | this[offset + 1] << 8;
-        return val & 32768 ? val | 4294901760 : val;
-      };
-      Buffer3.prototype.readInt16BE = function readInt16BE(offset, noAssert) {
-        offset = offset >>> 0;
-        if (!noAssert) checkOffset(offset, 2, this.length);
-        const val = this[offset + 1] | this[offset] << 8;
-        return val & 32768 ? val | 4294901760 : val;
-      };
-      Buffer3.prototype.readInt32LE = function readInt32LE(offset, noAssert) {
-        offset = offset >>> 0;
-        if (!noAssert) checkOffset(offset, 4, this.length);
-        return this[offset] | this[offset + 1] << 8 | this[offset + 2] << 16 | this[offset + 3] << 24;
-      };
-      Buffer3.prototype.readInt32BE = function readInt32BE(offset, noAssert) {
-        offset = offset >>> 0;
-        if (!noAssert) checkOffset(offset, 4, this.length);
-        return this[offset] << 24 | this[offset + 1] << 16 | this[offset + 2] << 8 | this[offset + 3];
-      };
-      Buffer3.prototype.readBigInt64LE = defineBigIntMethod(function readBigInt64LE(offset) {
-        offset = offset >>> 0;
-        validateNumber(offset, "offset");
-        const first2 = this[offset];
-        const last = this[offset + 7];
-        if (first2 === void 0 || last === void 0) {
-          boundsError(offset, this.length - 8);
-        }
-        const val = this[offset + 4] + this[offset + 5] * 2 ** 8 + this[offset + 6] * 2 ** 16 + (last << 24);
-        return (BigInt(val) << BigInt(32)) + BigInt(first2 + this[++offset] * 2 ** 8 + this[++offset] * 2 ** 16 + this[++offset] * 2 ** 24);
-      });
-      Buffer3.prototype.readBigInt64BE = defineBigIntMethod(function readBigInt64BE(offset) {
-        offset = offset >>> 0;
-        validateNumber(offset, "offset");
-        const first2 = this[offset];
-        const last = this[offset + 7];
-        if (first2 === void 0 || last === void 0) {
-          boundsError(offset, this.length - 8);
-        }
-        const val = (first2 << 24) + // Overflow
-        this[++offset] * 2 ** 16 + this[++offset] * 2 ** 8 + this[++offset];
-        return (BigInt(val) << BigInt(32)) + BigInt(this[++offset] * 2 ** 24 + this[++offset] * 2 ** 16 + this[++offset] * 2 ** 8 + last);
-      });
-      Buffer3.prototype.readFloatLE = function readFloatLE(offset, noAssert) {
-        offset = offset >>> 0;
-        if (!noAssert) checkOffset(offset, 4, this.length);
-        return ieee754.read(this, offset, true, 23, 4);
-      };
-      Buffer3.prototype.readFloatBE = function readFloatBE(offset, noAssert) {
-        offset = offset >>> 0;
-        if (!noAssert) checkOffset(offset, 4, this.length);
-        return ieee754.read(this, offset, false, 23, 4);
-      };
-      Buffer3.prototype.readDoubleLE = function readDoubleLE(offset, noAssert) {
-        offset = offset >>> 0;
-        if (!noAssert) checkOffset(offset, 8, this.length);
-        return ieee754.read(this, offset, true, 52, 8);
-      };
-      Buffer3.prototype.readDoubleBE = function readDoubleBE(offset, noAssert) {
-        offset = offset >>> 0;
-        if (!noAssert) checkOffset(offset, 8, this.length);
-        return ieee754.read(this, offset, false, 52, 8);
-      };
-      function checkInt(buf, value, offset, ext, max, min) {
-        if (!Buffer3.isBuffer(buf)) throw new TypeError('"buffer" argument must be a Buffer instance');
-        if (value > max || value < min) throw new RangeError('"value" argument is out of bounds');
-        if (offset + ext > buf.length) throw new RangeError("Index out of range");
-      }
-      Buffer3.prototype.writeUintLE = Buffer3.prototype.writeUIntLE = function writeUIntLE(value, offset, byteLength2, noAssert) {
-        value = +value;
-        offset = offset >>> 0;
-        byteLength2 = byteLength2 >>> 0;
-        if (!noAssert) {
-          const maxBytes = Math.pow(2, 8 * byteLength2) - 1;
-          checkInt(this, value, offset, byteLength2, maxBytes, 0);
-        }
-        let mul = 1;
-        let i = 0;
-        this[offset] = value & 255;
-        while (++i < byteLength2 && (mul *= 256)) {
-          this[offset + i] = value / mul & 255;
-        }
-        return offset + byteLength2;
-      };
-      Buffer3.prototype.writeUintBE = Buffer3.prototype.writeUIntBE = function writeUIntBE(value, offset, byteLength2, noAssert) {
-        value = +value;
-        offset = offset >>> 0;
-        byteLength2 = byteLength2 >>> 0;
-        if (!noAssert) {
-          const maxBytes = Math.pow(2, 8 * byteLength2) - 1;
-          checkInt(this, value, offset, byteLength2, maxBytes, 0);
-        }
-        let i = byteLength2 - 1;
-        let mul = 1;
-        this[offset + i] = value & 255;
-        while (--i >= 0 && (mul *= 256)) {
-          this[offset + i] = value / mul & 255;
-        }
-        return offset + byteLength2;
-      };
-      Buffer3.prototype.writeUint8 = Buffer3.prototype.writeUInt8 = function writeUInt8(value, offset, noAssert) {
-        value = +value;
-        offset = offset >>> 0;
-        if (!noAssert) checkInt(this, value, offset, 1, 255, 0);
-        this[offset] = value & 255;
-        return offset + 1;
-      };
-      Buffer3.prototype.writeUint16LE = Buffer3.prototype.writeUInt16LE = function writeUInt16LE(value, offset, noAssert) {
-        value = +value;
-        offset = offset >>> 0;
-        if (!noAssert) checkInt(this, value, offset, 2, 65535, 0);
-        this[offset] = value & 255;
-        this[offset + 1] = value >>> 8;
-        return offset + 2;
-      };
-      Buffer3.prototype.writeUint16BE = Buffer3.prototype.writeUInt16BE = function writeUInt16BE(value, offset, noAssert) {
-        value = +value;
-        offset = offset >>> 0;
-        if (!noAssert) checkInt(this, value, offset, 2, 65535, 0);
-        this[offset] = value >>> 8;
-        this[offset + 1] = value & 255;
-        return offset + 2;
-      };
-      Buffer3.prototype.writeUint32LE = Buffer3.prototype.writeUInt32LE = function writeUInt32LE(value, offset, noAssert) {
-        value = +value;
-        offset = offset >>> 0;
-        if (!noAssert) checkInt(this, value, offset, 4, 4294967295, 0);
-        this[offset + 3] = value >>> 24;
-        this[offset + 2] = value >>> 16;
-        this[offset + 1] = value >>> 8;
-        this[offset] = value & 255;
-        return offset + 4;
-      };
-      Buffer3.prototype.writeUint32BE = Buffer3.prototype.writeUInt32BE = function writeUInt32BE(value, offset, noAssert) {
-        value = +value;
-        offset = offset >>> 0;
-        if (!noAssert) checkInt(this, value, offset, 4, 4294967295, 0);
-        this[offset] = value >>> 24;
-        this[offset + 1] = value >>> 16;
-        this[offset + 2] = value >>> 8;
-        this[offset + 3] = value & 255;
-        return offset + 4;
-      };
-      function wrtBigUInt64LE(buf, value, offset, min, max) {
-        checkIntBI(value, min, max, buf, offset, 7);
-        let lo = Number(value & BigInt(4294967295));
-        buf[offset++] = lo;
-        lo = lo >> 8;
-        buf[offset++] = lo;
-        lo = lo >> 8;
-        buf[offset++] = lo;
-        lo = lo >> 8;
-        buf[offset++] = lo;
-        let hi = Number(value >> BigInt(32) & BigInt(4294967295));
-        buf[offset++] = hi;
-        hi = hi >> 8;
-        buf[offset++] = hi;
-        hi = hi >> 8;
-        buf[offset++] = hi;
-        hi = hi >> 8;
-        buf[offset++] = hi;
-        return offset;
-      }
-      function wrtBigUInt64BE(buf, value, offset, min, max) {
-        checkIntBI(value, min, max, buf, offset, 7);
-        let lo = Number(value & BigInt(4294967295));
-        buf[offset + 7] = lo;
-        lo = lo >> 8;
-        buf[offset + 6] = lo;
-        lo = lo >> 8;
-        buf[offset + 5] = lo;
-        lo = lo >> 8;
-        buf[offset + 4] = lo;
-        let hi = Number(value >> BigInt(32) & BigInt(4294967295));
-        buf[offset + 3] = hi;
-        hi = hi >> 8;
-        buf[offset + 2] = hi;
-        hi = hi >> 8;
-        buf[offset + 1] = hi;
-        hi = hi >> 8;
-        buf[offset] = hi;
-        return offset + 8;
-      }
-      Buffer3.prototype.writeBigUInt64LE = defineBigIntMethod(function writeBigUInt64LE(value, offset = 0) {
-        return wrtBigUInt64LE(this, value, offset, BigInt(0), BigInt("0xffffffffffffffff"));
-      });
-      Buffer3.prototype.writeBigUInt64BE = defineBigIntMethod(function writeBigUInt64BE(value, offset = 0) {
-        return wrtBigUInt64BE(this, value, offset, BigInt(0), BigInt("0xffffffffffffffff"));
-      });
-      Buffer3.prototype.writeIntLE = function writeIntLE(value, offset, byteLength2, noAssert) {
-        value = +value;
-        offset = offset >>> 0;
-        if (!noAssert) {
-          const limit = Math.pow(2, 8 * byteLength2 - 1);
-          checkInt(this, value, offset, byteLength2, limit - 1, -limit);
-        }
-        let i = 0;
-        let mul = 1;
-        let sub = 0;
-        this[offset] = value & 255;
-        while (++i < byteLength2 && (mul *= 256)) {
-          if (value < 0 && sub === 0 && this[offset + i - 1] !== 0) {
-            sub = 1;
-          }
-          this[offset + i] = (value / mul >> 0) - sub & 255;
-        }
-        return offset + byteLength2;
-      };
-      Buffer3.prototype.writeIntBE = function writeIntBE(value, offset, byteLength2, noAssert) {
-        value = +value;
-        offset = offset >>> 0;
-        if (!noAssert) {
-          const limit = Math.pow(2, 8 * byteLength2 - 1);
-          checkInt(this, value, offset, byteLength2, limit - 1, -limit);
-        }
-        let i = byteLength2 - 1;
-        let mul = 1;
-        let sub = 0;
-        this[offset + i] = value & 255;
-        while (--i >= 0 && (mul *= 256)) {
-          if (value < 0 && sub === 0 && this[offset + i + 1] !== 0) {
-            sub = 1;
-          }
-          this[offset + i] = (value / mul >> 0) - sub & 255;
-        }
-        return offset + byteLength2;
-      };
-      Buffer3.prototype.writeInt8 = function writeInt8(value, offset, noAssert) {
-        value = +value;
-        offset = offset >>> 0;
-        if (!noAssert) checkInt(this, value, offset, 1, 127, -128);
-        if (value < 0) value = 255 + value + 1;
-        this[offset] = value & 255;
-        return offset + 1;
-      };
-      Buffer3.prototype.writeInt16LE = function writeInt16LE(value, offset, noAssert) {
-        value = +value;
-        offset = offset >>> 0;
-        if (!noAssert) checkInt(this, value, offset, 2, 32767, -32768);
-        this[offset] = value & 255;
-        this[offset + 1] = value >>> 8;
-        return offset + 2;
-      };
-      Buffer3.prototype.writeInt16BE = function writeInt16BE(value, offset, noAssert) {
-        value = +value;
-        offset = offset >>> 0;
-        if (!noAssert) checkInt(this, value, offset, 2, 32767, -32768);
-        this[offset] = value >>> 8;
-        this[offset + 1] = value & 255;
-        return offset + 2;
-      };
-      Buffer3.prototype.writeInt32LE = function writeInt32LE(value, offset, noAssert) {
-        value = +value;
-        offset = offset >>> 0;
-        if (!noAssert) checkInt(this, value, offset, 4, 2147483647, -2147483648);
-        this[offset] = value & 255;
-        this[offset + 1] = value >>> 8;
-        this[offset + 2] = value >>> 16;
-        this[offset + 3] = value >>> 24;
-        return offset + 4;
-      };
-      Buffer3.prototype.writeInt32BE = function writeInt32BE(value, offset, noAssert) {
-        value = +value;
-        offset = offset >>> 0;
-        if (!noAssert) checkInt(this, value, offset, 4, 2147483647, -2147483648);
-        if (value < 0) value = 4294967295 + value + 1;
-        this[offset] = value >>> 24;
-        this[offset + 1] = value >>> 16;
-        this[offset + 2] = value >>> 8;
-        this[offset + 3] = value & 255;
-        return offset + 4;
-      };
-      Buffer3.prototype.writeBigInt64LE = defineBigIntMethod(function writeBigInt64LE(value, offset = 0) {
-        return wrtBigUInt64LE(this, value, offset, -BigInt("0x8000000000000000"), BigInt("0x7fffffffffffffff"));
-      });
-      Buffer3.prototype.writeBigInt64BE = defineBigIntMethod(function writeBigInt64BE(value, offset = 0) {
-        return wrtBigUInt64BE(this, value, offset, -BigInt("0x8000000000000000"), BigInt("0x7fffffffffffffff"));
-      });
-      function checkIEEE754(buf, value, offset, ext, max, min) {
-        if (offset + ext > buf.length) throw new RangeError("Index out of range");
-        if (offset < 0) throw new RangeError("Index out of range");
-      }
-      function writeFloat(buf, value, offset, littleEndian, noAssert) {
-        value = +value;
-        offset = offset >>> 0;
-        if (!noAssert) {
-          checkIEEE754(buf, value, offset, 4, 34028234663852886e22, -34028234663852886e22);
-        }
-        ieee754.write(buf, value, offset, littleEndian, 23, 4);
-        return offset + 4;
-      }
-      Buffer3.prototype.writeFloatLE = function writeFloatLE(value, offset, noAssert) {
-        return writeFloat(this, value, offset, true, noAssert);
-      };
-      Buffer3.prototype.writeFloatBE = function writeFloatBE(value, offset, noAssert) {
-        return writeFloat(this, value, offset, false, noAssert);
-      };
-      function writeDouble(buf, value, offset, littleEndian, noAssert) {
-        value = +value;
-        offset = offset >>> 0;
-        if (!noAssert) {
-          checkIEEE754(buf, value, offset, 8, 17976931348623157e292, -17976931348623157e292);
-        }
-        ieee754.write(buf, value, offset, littleEndian, 52, 8);
-        return offset + 8;
-      }
-      Buffer3.prototype.writeDoubleLE = function writeDoubleLE(value, offset, noAssert) {
-        return writeDouble(this, value, offset, true, noAssert);
-      };
-      Buffer3.prototype.writeDoubleBE = function writeDoubleBE(value, offset, noAssert) {
-        return writeDouble(this, value, offset, false, noAssert);
-      };
-      Buffer3.prototype.copy = function copy(target, targetStart, start, end) {
-        if (!Buffer3.isBuffer(target)) throw new TypeError("argument should be a Buffer");
-        if (!start) start = 0;
-        if (!end && end !== 0) end = this.length;
-        if (targetStart >= target.length) targetStart = target.length;
-        if (!targetStart) targetStart = 0;
-        if (end > 0 && end < start) end = start;
-        if (end === start) return 0;
-        if (target.length === 0 || this.length === 0) return 0;
-        if (targetStart < 0) {
-          throw new RangeError("targetStart out of bounds");
-        }
-        if (start < 0 || start >= this.length) throw new RangeError("Index out of range");
-        if (end < 0) throw new RangeError("sourceEnd out of bounds");
-        if (end > this.length) end = this.length;
-        if (target.length - targetStart < end - start) {
-          end = target.length - targetStart + start;
-        }
-        const len = end - start;
-        if (this === target && typeof Uint8Array.prototype.copyWithin === "function") {
-          this.copyWithin(targetStart, start, end);
-        } else {
-          Uint8Array.prototype.set.call(
-            target,
-            this.subarray(start, end),
-            targetStart
-          );
-        }
-        return len;
-      };
-      Buffer3.prototype.fill = function fill(val, start, end, encoding) {
-        if (typeof val === "string") {
-          if (typeof start === "string") {
-            encoding = start;
-            start = 0;
-            end = this.length;
-          } else if (typeof end === "string") {
-            encoding = end;
-            end = this.length;
-          }
-          if (encoding !== void 0 && typeof encoding !== "string") {
-            throw new TypeError("encoding must be a string");
-          }
-          if (typeof encoding === "string" && !Buffer3.isEncoding(encoding)) {
-            throw new TypeError("Unknown encoding: " + encoding);
-          }
-          if (val.length === 1) {
-            const code = val.charCodeAt(0);
-            if (encoding === "utf8" && code < 128 || encoding === "latin1") {
-              val = code;
-            }
-          }
-        } else if (typeof val === "number") {
-          val = val & 255;
-        } else if (typeof val === "boolean") {
-          val = Number(val);
-        }
-        if (start < 0 || this.length < start || this.length < end) {
-          throw new RangeError("Out of range index");
-        }
-        if (end <= start) {
-          return this;
-        }
-        start = start >>> 0;
-        end = end === void 0 ? this.length : end >>> 0;
-        if (!val) val = 0;
-        let i;
-        if (typeof val === "number") {
-          for (i = start; i < end; ++i) {
-            this[i] = val;
-          }
-        } else {
-          const bytes = Buffer3.isBuffer(val) ? val : Buffer3.from(val, encoding);
-          const len = bytes.length;
-          if (len === 0) {
-            throw new TypeError('The value "' + val + '" is invalid for argument "value"');
-          }
-          for (i = 0; i < end - start; ++i) {
-            this[i + start] = bytes[i % len];
-          }
-        }
-        return this;
-      };
-      var errors = {};
-      function E(sym, getMessage, Base) {
-        errors[sym] = class NodeError extends Base {
-          constructor() {
-            super();
-            Object.defineProperty(this, "message", {
-              value: getMessage.apply(this, arguments),
-              writable: true,
-              configurable: true
-            });
-            this.name = `${this.name} [${sym}]`;
-            this.stack;
-            delete this.name;
-          }
-          get code() {
-            return sym;
-          }
-          set code(value) {
-            Object.defineProperty(this, "code", {
-              configurable: true,
-              enumerable: true,
-              value,
-              writable: true
-            });
-          }
-          toString() {
-            return `${this.name} [${sym}]: ${this.message}`;
-          }
-        };
-      }
-      E(
-        "ERR_BUFFER_OUT_OF_BOUNDS",
-        function(name) {
-          if (name) {
-            return `${name} is outside of buffer bounds`;
-          }
-          return "Attempt to access memory outside buffer bounds";
-        },
-        RangeError
-      );
-      E(
-        "ERR_INVALID_ARG_TYPE",
-        function(name, actual) {
-          return `The "${name}" argument must be of type number. Received type ${typeof actual}`;
-        },
-        TypeError
-      );
-      E(
-        "ERR_OUT_OF_RANGE",
-        function(str, range, input) {
-          let msg = `The value of "${str}" is out of range.`;
-          let received = input;
-          if (Number.isInteger(input) && Math.abs(input) > 2 ** 32) {
-            received = addNumericalSeparator(String(input));
-          } else if (typeof input === "bigint") {
-            received = String(input);
-            if (input > BigInt(2) ** BigInt(32) || input < -(BigInt(2) ** BigInt(32))) {
-              received = addNumericalSeparator(received);
-            }
-            received += "n";
-          }
-          msg += ` It must be ${range}. Received ${received}`;
-          return msg;
-        },
-        RangeError
-      );
-      function addNumericalSeparator(val) {
-        let res = "";
-        let i = val.length;
-        const start = val[0] === "-" ? 1 : 0;
-        for (; i >= start + 4; i -= 3) {
-          res = `_${val.slice(i - 3, i)}${res}`;
-        }
-        return `${val.slice(0, i)}${res}`;
-      }
-      function checkBounds(buf, offset, byteLength2) {
-        validateNumber(offset, "offset");
-        if (buf[offset] === void 0 || buf[offset + byteLength2] === void 0) {
-          boundsError(offset, buf.length - (byteLength2 + 1));
-        }
-      }
-      function checkIntBI(value, min, max, buf, offset, byteLength2) {
-        if (value > max || value < min) {
-          const n = typeof min === "bigint" ? "n" : "";
-          let range;
-          if (byteLength2 > 3) {
-            if (min === 0 || min === BigInt(0)) {
-              range = `>= 0${n} and < 2${n} ** ${(byteLength2 + 1) * 8}${n}`;
-            } else {
-              range = `>= -(2${n} ** ${(byteLength2 + 1) * 8 - 1}${n}) and < 2 ** ${(byteLength2 + 1) * 8 - 1}${n}`;
-            }
-          } else {
-            range = `>= ${min}${n} and <= ${max}${n}`;
-          }
-          throw new errors.ERR_OUT_OF_RANGE("value", range, value);
-        }
-        checkBounds(buf, offset, byteLength2);
-      }
-      function validateNumber(value, name) {
-        if (typeof value !== "number") {
-          throw new errors.ERR_INVALID_ARG_TYPE(name, "number", value);
-        }
-      }
-      function boundsError(value, length, type) {
-        if (Math.floor(value) !== value) {
-          validateNumber(value, type);
-          throw new errors.ERR_OUT_OF_RANGE(type || "offset", "an integer", value);
-        }
-        if (length < 0) {
-          throw new errors.ERR_BUFFER_OUT_OF_BOUNDS();
-        }
-        throw new errors.ERR_OUT_OF_RANGE(
-          type || "offset",
-          `>= ${type ? 1 : 0} and <= ${length}`,
-          value
-        );
-      }
-      var INVALID_BASE64_RE = /[^+/0-9A-Za-z-_]/g;
-      function base64clean(str) {
-        str = str.split("=")[0];
-        str = str.trim().replace(INVALID_BASE64_RE, "");
-        if (str.length < 2) return "";
-        while (str.length % 4 !== 0) {
-          str = str + "=";
-        }
-        return str;
-      }
-      function utf8ToBytes(string, units) {
-        units = units || Infinity;
-        let codePoint;
-        const length = string.length;
-        let leadSurrogate = null;
-        const bytes = [];
-        for (let i = 0; i < length; ++i) {
-          codePoint = string.charCodeAt(i);
-          if (codePoint > 55295 && codePoint < 57344) {
-            if (!leadSurrogate) {
-              if (codePoint > 56319) {
-                if ((units -= 3) > -1) bytes.push(239, 191, 189);
-                continue;
-              } else if (i + 1 === length) {
-                if ((units -= 3) > -1) bytes.push(239, 191, 189);
-                continue;
-              }
-              leadSurrogate = codePoint;
-              continue;
-            }
-            if (codePoint < 56320) {
-              if ((units -= 3) > -1) bytes.push(239, 191, 189);
-              leadSurrogate = codePoint;
-              continue;
-            }
-            codePoint = (leadSurrogate - 55296 << 10 | codePoint - 56320) + 65536;
-          } else if (leadSurrogate) {
-            if ((units -= 3) > -1) bytes.push(239, 191, 189);
-          }
-          leadSurrogate = null;
-          if (codePoint < 128) {
-            if ((units -= 1) < 0) break;
-            bytes.push(codePoint);
-          } else if (codePoint < 2048) {
-            if ((units -= 2) < 0) break;
-            bytes.push(
-              codePoint >> 6 | 192,
-              codePoint & 63 | 128
-            );
-          } else if (codePoint < 65536) {
-            if ((units -= 3) < 0) break;
-            bytes.push(
-              codePoint >> 12 | 224,
-              codePoint >> 6 & 63 | 128,
-              codePoint & 63 | 128
-            );
-          } else if (codePoint < 1114112) {
-            if ((units -= 4) < 0) break;
-            bytes.push(
-              codePoint >> 18 | 240,
-              codePoint >> 12 & 63 | 128,
-              codePoint >> 6 & 63 | 128,
-              codePoint & 63 | 128
-            );
-          } else {
-            throw new Error("Invalid code point");
-          }
-        }
-        return bytes;
-      }
-      function asciiToBytes(str) {
-        const byteArray = [];
-        for (let i = 0; i < str.length; ++i) {
-          byteArray.push(str.charCodeAt(i) & 255);
-        }
-        return byteArray;
-      }
-      function utf16leToBytes(str, units) {
-        let c, hi, lo;
-        const byteArray = [];
-        for (let i = 0; i < str.length; ++i) {
-          if ((units -= 2) < 0) break;
-          c = str.charCodeAt(i);
-          hi = c >> 8;
-          lo = c % 256;
-          byteArray.push(lo);
-          byteArray.push(hi);
-        }
-        return byteArray;
-      }
-      function base64ToBytes(str) {
-        return base64.toByteArray(base64clean(str));
-      }
-      function blitBuffer(src, dst, offset, length) {
-        let i;
-        for (i = 0; i < length; ++i) {
-          if (i + offset >= dst.length || i >= src.length) break;
-          dst[i + offset] = src[i];
-        }
-        return i;
-      }
-      function isInstance(obj, type) {
-        return obj instanceof type || obj != null && obj.constructor != null && obj.constructor.name != null && obj.constructor.name === type.name;
-      }
-      function numberIsNaN(obj) {
-        return obj !== obj;
-      }
-      var hexSliceLookupTable = (function() {
-        const alphabet = "0123456789abcdef";
-        const table = new Array(256);
-        for (let i = 0; i < 16; ++i) {
-          const i16 = i * 16;
-          for (let j = 0; j < 16; ++j) {
-            table[i16 + j] = alphabet[i] + alphabet[j];
-          }
-        }
-        return table;
-      })();
-      function defineBigIntMethod(fn) {
-        return typeof BigInt === "undefined" ? BufferBigIntNotDefined : fn;
-      }
-      function BufferBigIntNotDefined() {
-        throw new Error("BigInt not supported");
-      }
-    }
-  });
 
   // ../oldm-core/src/oldm.mjs
   var oldm_exports = {};
@@ -1837,7 +33,7 @@
   var fragmentPattern = component(":@/?");
   var userPattern = component(":");
   var hostPattern = component("");
-  function parts(value, requireAbsolute = false) {
+  function parts(value, requireAbsolute = false, requireHTTPHost = true) {
     if (typeof value != "string") throw new TypeError("Expected an IRI string");
     if (/[\u0000-\u0020\u007F-\u009F]/.test(value)) throw new TypeError(`Invalid IRI: ${value}`);
     const match = /^(?:([a-z][a-z0-9+.-]*):)?(?:\/\/([^/?#]*))?([^?#]*)(\?[^#]*)?(#.*)?$/is.exec(value);
@@ -1861,8 +57,8 @@
           }
         }
       } else if (!hostPattern.test(match2[1])) throw new TypeError(`Invalid IRI host: ${value}`);
-      if (/^https?$/i.test(scheme) && !match2[1]) throw new TypeError(`Missing HTTP host: ${value}`);
-    } else if (/^https?$/i.test(scheme)) throw new TypeError(`Missing HTTP authority: ${value}`);
+      if (requireHTTPHost && /^https?$/i.test(scheme) && !match2[1]) throw new TypeError(`Missing HTTP host: ${value}`);
+    } else if (requireHTTPHost && /^https?$/i.test(scheme)) throw new TypeError(`Missing HTTP authority: ${value}`);
     return { scheme, authority, path, query, fragment };
   }
   var validatedIRIs = /* @__PURE__ */ new Set();
@@ -1900,8 +96,18 @@
     }
     return output;
   }
+  function namespaceIRI(value) {
+    parts(value, true, false);
+    return value;
+  }
+  function resolveNamespaceReference(value, base) {
+    return resolveReference(value, base, namespaceIRI);
+  }
   function resolveIRIReference(value, base) {
-    if (typeof value == "string" && /^[a-z][a-z0-9+.-]*:/i.test(value)) return absoluteIRI(value);
+    return resolveReference(value, base, absoluteIRI);
+  }
+  function resolveReference(value, base, validate) {
+    if (typeof value == "string" && /^[a-z][a-z0-9+.-]*:/i.test(value)) return validate(value);
     const ref = parts(value);
     if (base == null) throw new TypeError(`Cannot resolve a relative IRI without a base: ${value}`);
     const target = parts(base, true);
@@ -1920,7 +126,7 @@
       target.query = ref.query;
     }
     target.fragment = ref.fragment;
-    return absoluteIRI(join(target));
+    return validate(join(target));
   }
   function expandIRI(value, namespaceFor, separator, base) {
     value = value?.id ?? value;
@@ -1929,7 +135,7 @@
     if (index >= 0) {
       const prefix = value.slice(0, index);
       const namespace = namespaceFor(prefix);
-      if (namespace !== void 0) return absoluteIRI(absoluteIRI(namespace) + value.slice(index + separator.length));
+      if (namespace !== void 0) return absoluteIRI(namespaceIRI(namespace) + value.slice(index + separator.length));
       if (separator != ":" && !/[:/?#]/.test(prefix)) throw new TypeError(`Unknown prefix: ${prefix}`);
     }
     return resolveIRIReference(value, base);
@@ -1939,7 +145,7 @@
     for (const [prefix, iri] of entries) {
       const namespace = canonicalize(iri);
       if (value.startsWith(namespace)) {
-        absoluteIRI(iri);
+        namespaceIRI(iri);
         return prefix + separator + value.slice(namespace.length);
       }
     }
@@ -2098,11 +304,11 @@
     }
     return [value];
   }
-  function mergeValue(existing, value, graph = null) {
+  function mergeValue(existing, value, graph, property) {
     const result = values(existing);
     for (const item of values(value)) {
-      const comparable = normalizeStringLiteral(item, graph);
-      if (!result.some((existingItem) => sameValue(normalizeStringLiteral(existingItem, graph), comparable))) {
+      const comparable = comparisonValue(item, graph, property);
+      if (!result.some((existingItem) => sameValue(comparisonValue(existingItem, graph, property), comparable))) {
         result.push(item);
       }
     }
@@ -2131,11 +337,14 @@
       return left.length == right.length && left.every((item, index) => sameValue(item, right[index]));
     }
     if (isLiteral(left) && isLiteral(right)) {
-      return String(left) == String(right) && left?.type == right?.type && left?.language == right?.language;
+      return String(left) == String(right) && left?.type == right?.type && (left?.language ?? "") == (right?.language ?? "");
     }
     return false;
   }
-  function normalizeStringLiteral(value, graph) {
+  function comparisonValue(value, graph, property) {
+    if (property == "a" && typeof value == "string") {
+      return value;
+    }
     if (!graph || typeof value != "string" && !(value instanceof String)) {
       return value;
     }
@@ -2227,7 +436,7 @@
       if (prefixes2) {
         for (let prefix in prefixes2) {
           let prefixURL = prefixes2[prefix];
-          prefixURL = resolveIRIReference(prefixURL, url);
+          prefixURL = resolveNamespaceReference(prefixURL, url);
           if (!this.prefixes[prefix]) {
             this.prefixes[prefix] = prefixURL;
             this.prefixOrder.push(prefix);
@@ -2362,7 +571,9 @@
       }
       if (property == "a" && subject.graph instanceof Graph) {
         const graph = subject.graph;
-        value = graph.fullURI(value?.id ?? value, null, "context");
+        value = graph.normalizeTypeValue(value, "context");
+        const comparable = comparisonValue(value, graph, "a");
+        return values(subject.a).some((item) => sameValue(comparisonValue(item, graph, "a"), comparable));
       }
       return values(subject[property]).some((item) => sameSourceValue(item, value));
     }
@@ -2417,7 +628,9 @@
         const contextPredicate = predicate == "a" ? "a" : this.propertyName(source.graph.fullURI(predicate, null, "source"));
         target[contextPredicate] = mergeValue(
           target[contextPredicate],
-          resolveValue(value, subjects, this)
+          resolveValue(value, subjects, this),
+          contextPredicate == "a" ? source.graph : null,
+          contextPredicate
         );
       }
     }
@@ -2490,6 +703,33 @@
       return null;
     }
   };
+  function independentSubjects(quads) {
+    const outgoing = /* @__PURE__ */ new Map();
+    const pending = [];
+    for (const { subject, object } of quads) {
+      if (subject.termType == "BlankNode") {
+        if (!outgoing.has(subject.id)) {
+          outgoing.set(subject.id, []);
+        }
+        if (object.termType == "BlankNode") {
+          outgoing.get(subject.id).push(object.id);
+        }
+      } else if (object.termType == "BlankNode") {
+        pending.push(object.id);
+      }
+    }
+    while (pending.length) {
+      const id = pending.pop();
+      const children = outgoing.get(id);
+      if (children) {
+        outgoing.delete(id);
+        for (const child of children) {
+          pending.push(child);
+        }
+      }
+    }
+    return new Set(outgoing.keys());
+  }
   var Graph = class {
     #blankNodes = /* @__PURE__ */ Object.create(null);
     constructor(quads, url, mimetype, prefixes2, context, originalSource = null) {
@@ -2500,11 +740,12 @@
       this.context = context;
       this.originalSource = originalSource;
       this.subjects = /* @__PURE__ */ Object.create(null);
-      this.#readCollections(quads);
+      const independent = independentSubjects(quads);
+      this.#readCollections(quads, independent);
       for (let quad2 of quads) {
         let subject;
         if (quad2.subject.termType == "BlankNode") {
-          if (quad2.predicate.id == rdfFirst || quad2.predicate.id == rdfRest) {
+          if (!independent.has(quad2.subject.id) && (quad2.predicate.id == rdfFirst || quad2.predicate.id == rdfRest)) {
             continue;
           }
           subject = this.addBlankNode(quad2.subject.id);
@@ -2513,6 +754,13 @@
         }
         subject.addPredicate(quad2.predicate.id, quad2.object);
       }
+      const subjects = this.subjects;
+      const anonymous = Array.from(independent, (id) => this.#blankNodes[id]);
+      Object.defineProperty(this, "anonymousSubjects", {
+        get() {
+          return this.subjects === subjects ? anonymous : [];
+        }
+      });
       if (this.subjects[url]) {
         this.primary = this.subjects[url];
       } else {
@@ -2524,11 +772,11 @@
         }
       });
     }
-    #readCollections(quads) {
+    #readCollections(quads, independent) {
       const first2 = /* @__PURE__ */ new Map();
       const rest = /* @__PURE__ */ new Map();
       for (const quad2 of quads) {
-        if (quad2.subject.termType != "BlankNode") {
+        if (quad2.subject.termType != "BlankNode" || independent.has(quad2.subject.id)) {
           continue;
         }
         if (quad2.predicate.id == rdfFirst) {
@@ -2651,7 +899,7 @@
       const node = this.ensureSubject(subject, preference);
       const property = this.propertyName(predicate, preference);
       const newValue = property == "a" ? this.normalizeTypeValues(value, preference) : this.normalizeValues(value, preference);
-      node[property] = mergeValue(node[property], newValue, this);
+      node[property] = mergeValue(node[property], newValue, this, property);
       return node;
     }
     delete(subject, predicate = null, value = void 0, options = {}) {
@@ -2678,8 +926,8 @@
         delete node[property];
         return true;
       }
-      const deleteValues = (property == "a" ? values(this.normalizeTypeValues(value, preference)) : values(this.normalizeValues(value, preference))).map((item) => normalizeStringLiteral(item, this));
-      const remaining = values(node[property]).filter((item) => !deleteValues.some((deleteValue) => sameValue(normalizeStringLiteral(item, this), deleteValue)));
+      const deleteValues = (property == "a" ? values(this.normalizeTypeValues(value, preference)) : values(this.normalizeValues(value, preference))).map((item) => comparisonValue(item, this, property));
+      const remaining = values(node[property]).filter((item) => !deleteValues.some((deleteValue) => sameValue(comparisonValue(item, this, property), deleteValue)));
       if (remaining.length == values(node[property]).length) {
         return false;
       }
@@ -2752,6 +1000,12 @@
       return this.normalizeTypeValue(value, preference);
     }
     normalizeTypeValue(value, preference = "source") {
+      if (value instanceof Collection && value.graph === this) {
+        return value;
+      }
+      if (value instanceof String || value instanceof Number || value instanceof Collection || value instanceof BlankNode && !(value instanceof NamedNode)) {
+        return this.normalizeValue(value, preference);
+      }
       return this.fullURI(value, null, preference);
     }
     looksLikeURI(value, preference = "source") {
@@ -2829,7 +1083,8 @@
         predicate = predicate.id;
       }
       if (predicate == rdfType) {
-        this.addType(object.id);
+        const type = object.termType == "NamedNode" ? object.id : this.graph.getValue(object);
+        this.addType(object.termType == "Literal" && typeof type == "string" ? literal(type) : type);
       } else {
         const value = this.graph.getValue(object);
         predicate = this.graph.propertyName(predicate);
@@ -2843,16 +1098,14 @@
       }
     }
     /**
-     * Adds a rdfType value, stored in this.a
-     * Subjects can have more than one type (or class), unlike literals
-     * The type value can be any URI, xsdTypes are unexpected here
+     * Class IRIs use strings; other rdf:type objects keep their RDF term kind.
      */
     addType(type) {
-      type = this.graph.fullURI(type);
-      if (!this.a) {
+      type = this.graph.normalizeTypeValue(type);
+      if (this.a === void 0) {
         this.a = type;
       } else {
-        if (!Array.isArray(this.a)) {
+        if (!Array.isArray(this.a) || this.a instanceof Collection) {
           this.a = [this.a];
         }
         this.a.push(type);
@@ -2888,9 +1141,6 @@
     n3Writer: () => n3Writer
   });
 
-  // ../../node_modules/n3/src/N3Lexer.js
-  var import_buffer = __toESM(require_buffer());
-
   // ../../node_modules/n3/src/IRIs.js
   var RDF = "http://www.w3.org/1999/02/22-rdf-syntax-ns#";
   var XSD = "http://www.w3.org/2001/XMLSchema#";
@@ -2899,6 +1149,7 @@
     xsd: {
       decimal: `${XSD}decimal`,
       boolean: `${XSD}boolean`,
+      dateTime: `${XSD}dateTime`,
       double: `${XSD}double`,
       integer: `${XSD}integer`,
       string: `${XSD}string`
@@ -2927,8 +1178,36 @@
 
   // ../../node_modules/n3/src/N3Lexer.js
   var { xsd } = IRIs_default;
-  var escapeSequence = /\\u([a-fA-F0-9]{4})|\\U([a-fA-F0-9]{8})|\\([^])/g;
-  var escapeReplacements = {
+  var SPACE = 32;
+  var TAB = 9;
+  var LF = 10;
+  var CR = 13;
+  var HASH = 35;
+  var DOT = 46;
+  var COLON = 58;
+  var ZERO = 48;
+  var NINE = 57;
+  var PERCENT = 37;
+  var BACKSLASH = 92;
+  function isWhitespace(charCode) {
+    return charCode === SPACE || charCode >= TAB && charCode <= CR || charCode >= 160 && (charCode === 160 || charCode === 5760 || charCode >= 8192 && charCode <= 8202 || charCode === 8232 || charCode === 8233 || charCode === 8239 || charCode === 8287 || charCode === 12288 || charCode === 65279);
+  }
+  var asciiDelimiters = new Uint8Array(128);
+  for (const char of `,;!^#()[]{}"'<> 	
+\v\f\r`)
+    asciiDelimiters[char.charCodeAt(0)] = 1;
+  function isDelimiter(charCode) {
+    return charCode < 128 ? asciiDelimiters[charCode] === 1 : isWhitespace(charCode);
+  }
+  function canEndName(input, pos, inputFinished) {
+    let charCode = input.charCodeAt(pos);
+    if (charCode === DOT)
+      charCode = input.charCodeAt(++pos);
+    if (pos >= input.length)
+      return inputFinished;
+    return isDelimiter(charCode);
+  }
+  var stringEscapeReplacements = {
     "\\": "\\",
     "'": "'",
     '"': '"',
@@ -2936,7 +1215,9 @@
     "r": "\r",
     "t": "	",
     "f": "\f",
-    "b": "\b",
+    "b": "\b"
+  };
+  var localNameEscapeReplacements = {
     "_": "_",
     "~": "~",
     ".": ".",
@@ -2944,6 +1225,7 @@
     "!": "!",
     "$": "$",
     "&": "&",
+    "'": "'",
     "(": "(",
     ")": ")",
     "*": "*",
@@ -2958,43 +1240,122 @@
     "%": "%"
   };
   var illegalIriChars = /[\x00-\x20<>\\"\{\}\|\^\`]/;
-  function isSurrogateCodePoint(charCode) {
-    return charCode >= 55296 && charCode <= 57343;
+  var PREFIX_START = 1;
+  var LOCAL_START = 2;
+  var NAME_CHAR = 4;
+  var LOCAL_CHAR = 8;
+  var LOCAL_ESCAPE = 16;
+  var asciiNameClasses = new Uint8Array(128);
+  for (let charCode = 0; charCode < 128; charCode++) {
+    const char = String.fromCharCode(charCode);
+    const letter = char >= "A" && char <= "Z" || char >= "a" && char <= "z";
+    const nameChar = letter || char === "_" || char === "-" || char >= "0" && char <= "9";
+    asciiNameClasses[charCode] = (letter ? PREFIX_START : 0) | (nameChar && char !== "-" || char === ":" ? LOCAL_START : 0) | (nameChar ? NAME_CHAR : 0) | (nameChar || char === ":" ? LOCAL_CHAR : 0) | (char in localNameEscapeReplacements ? LOCAL_ESCAPE : 0);
+  }
+  function nameCharLength(input, pos, charClass) {
+    const charCode = input.charCodeAt(pos);
+    if (charCode < 128)
+      return (asciiNameClasses[charCode] & charClass) !== 0 ? 1 : 0;
+    if (charCode >= 55296 && charCode <= 56191) {
+      const low = input.charCodeAt(pos + 1);
+      return low >= 56320 && low <= 57343 ? 2 : 0;
+    }
+    if (charClass >= NAME_CHAR && (charCode === 183 || charCode >= 768 && charCode <= 879 || charCode === 8255 || charCode === 8256))
+      return 1;
+    return charCode >= 192 && charCode <= 8191 && charCode !== 215 && charCode !== 247 && (charCode < 768 || charCode >= 880 && charCode !== 894) || charCode >= 8204 && charCode <= 8205 || charCode >= 8304 && charCode <= 8591 || charCode >= 11264 && charCode <= 12271 || charCode >= 12289 && charCode <= 55295 || charCode >= 63744 && charCode <= 64975 || charCode >= 65008 && charCode <= 65533 ? 1 : 0;
+  }
+  function isLocalEscape(charCode) {
+    return charCode < 128 && (asciiNameClasses[charCode] & LOCAL_ESCAPE) !== 0;
+  }
+  function isHexDigit(charCode) {
+    return charCode >= ZERO && charCode <= NINE || charCode >= 65 && charCode <= 70 || charCode >= 97 && charCode <= 102;
+  }
+  function skipPrefix(input, pos) {
+    let length = nameCharLength(input, pos, PREFIX_START);
+    while (length !== 0) {
+      pos += length;
+      const next = input.charCodeAt(pos) === DOT ? pos + 1 : pos;
+      const charCode = input.charCodeAt(next);
+      length = charCode < 128 ? (asciiNameClasses[charCode] & NAME_CHAR) !== 0 ? 1 : 0 : nameCharLength(input, next, NAME_CHAR);
+      if (length !== 0)
+        pos = next;
+    }
+    return pos;
+  }
+  function skipLocalName(input, pos) {
+    let end = pos, charClass = LOCAL_START;
+    while (true) {
+      const charCode = input.charCodeAt(pos);
+      let length = charCode < 128 ? (asciiNameClasses[charCode] & charClass) !== 0 ? 1 : 0 : nameCharLength(input, pos, charClass);
+      if (length === 0 && charCode === PERCENT && isHexDigit(input.charCodeAt(pos + 1)) && isHexDigit(input.charCodeAt(pos + 2)))
+        length = 3;
+      else if (length === 0 && charCode === BACKSLASH && isLocalEscape(input.charCodeAt(pos + 1)))
+        length = 2;
+      if (length !== 0) {
+        end = pos += length;
+        charClass = LOCAL_CHAR;
+      } else if (charCode === DOT && charClass === LOCAL_CHAR)
+        pos++;
+      else
+        return end;
+    }
+  }
+  function skipPrefixedName(input, pos, inputFinished) {
+    const colon = skipPrefix(input, pos);
+    if (input.charCodeAt(colon) !== COLON)
+      return -1;
+    const end = skipLocalName(input, colon + 1);
+    return canEndName(input, end, inputFinished) ? end : -1;
+  }
+  function isValidCodePoint(charCode) {
+    return charCode <= 1114111 && (charCode < 55296 || charCode > 57343);
   }
   var lineModeRegExps = {
     _iri: true,
     _unescapedIri: true,
     _simpleQuotedString: true,
     _langcode: true,
-    _dircode: true,
     _blank: true,
-    _newline: true,
-    _comment: true,
-    _whitespace: true,
-    _endOfFile: true
+    _commentLine: true,
+    _whitespace: true
   };
   var invalidRegExp = /$0^/;
+  var nonWhitespace = /\S*/y;
+  function execAt(regExp, input, pos) {
+    regExp.lastIndex = pos;
+    return regExp.exec(input);
+  }
+  function testAt(regExp, input, pos) {
+    regExp.lastIndex = pos;
+    return regExp.test(input);
+  }
+  function execAtEnd(regExp, input, pos) {
+    regExp.lastIndex = 0;
+    return regExp.exec(`${input.slice(pos)} `);
+  }
+  function isSeparatorCode(code) {
+    return code === SPACE || code === TAB || code === LF || code === CR || code === HASH;
+  }
+  var reservedWords = /^(?:prefix|base|version|graph|forsome|forall|iri|a|true|false|has|is|of|id)$/i;
+  var MIN_RESCAN_LENGTH = 1024;
   var N3Lexer = class {
     constructor(options) {
-      this._iri = /^<((?:[^ <>{}\\]|\\[uU])+)>[ \t]*/;
-      this._unescapedIri = /^<([^\x00-\x20<>\\"\{\}\|\^\`]*)>[ \t]*/;
-      this._simpleQuotedString = /^"([^"\\\r\n]*)"(?=[^"])/;
-      this._simpleApostropheString = /^'([^'\\\r\n]*)'(?=[^'])/;
-      this._langcode = /^@([a-z]+(?:-[a-z0-9]+)*)(?=[^a-z0-9])/i;
-      this._dircode = /^--(ltr)|(rtl)/;
-      this._prefix = /^((?:[A-Za-z\xc0-\xd6\xd8-\xf6\xf8-\u02ff\u0370-\u037d\u037f-\u1fff\u200c\u200d\u2070-\u218f\u2c00-\u2fef\u3001-\ud7ff\uf900-\ufdcf\ufdf0-\ufffd]|[\ud800-\udb7f][\udc00-\udfff])(?:\.?[\-0-9A-Z_a-z\xb7\xc0-\xd6\xd8-\xf6\xf8-\u037d\u037f-\u1fff\u200c\u200d\u203f\u2040\u2070-\u218f\u2c00-\u2fef\u3001-\ud7ff\uf900-\ufdcf\ufdf0-\ufffd]|[\ud800-\udb7f][\udc00-\udfff])*)?:(?=[#\s<])/;
-      this._prefixed = /^((?:[A-Za-z\xc0-\xd6\xd8-\xf6\xf8-\u02ff\u0370-\u037d\u037f-\u1fff\u200c\u200d\u2070-\u218f\u2c00-\u2fef\u3001-\ud7ff\uf900-\ufdcf\ufdf0-\ufffd]|[\ud800-\udb7f][\udc00-\udfff])(?:\.?[\-0-9A-Z_a-z\xb7\xc0-\xd6\xd8-\xf6\xf8-\u037d\u037f-\u1fff\u200c\u200d\u203f\u2040\u2070-\u218f\u2c00-\u2fef\u3001-\ud7ff\uf900-\ufdcf\ufdf0-\ufffd]|[\ud800-\udb7f][\udc00-\udfff])*)?:((?:(?:[0-:A-Z_a-z\xc0-\xd6\xd8-\xf6\xf8-\u02ff\u0370-\u037d\u037f-\u1fff\u200c\u200d\u2070-\u218f\u2c00-\u2fef\u3001-\ud7ff\uf900-\ufdcf\ufdf0-\ufffd]|[\ud800-\udb7f][\udc00-\udfff]|%[0-9a-fA-F]{2}|\\[!#-\/;=?\-@_~])(?:(?:[\.\-0-:A-Z_a-z\xb7\xc0-\xd6\xd8-\xf6\xf8-\u037d\u037f-\u1fff\u200c\u200d\u203f\u2040\u2070-\u218f\u2c00-\u2fef\u3001-\ud7ff\uf900-\ufdcf\ufdf0-\ufffd]|[\ud800-\udb7f][\udc00-\udfff]|%[0-9a-fA-F]{2}|\\[!#-\/;=?\-@_~])*(?:[\-0-:A-Z_a-z\xb7\xc0-\xd6\xd8-\xf6\xf8-\u037d\u037f-\u1fff\u200c\u200d\u203f\u2040\u2070-\u218f\u2c00-\u2fef\u3001-\ud7ff\uf900-\ufdcf\ufdf0-\ufffd]|[\ud800-\udb7f][\udc00-\udfff]|%[0-9a-fA-F]{2}|\\[!#-\/;=?\-@_~]))?)?)(?:[ \t]+|(?=\.?[,;!\^\s#()\[\]\{\}"'<>]))/;
-      this._variable = /^\?(?:(?:[A-Z_a-z\xc0-\xd6\xd8-\xf6\xf8-\u02ff\u0370-\u037d\u037f-\u1fff\u200c\u200d\u2070-\u218f\u2c00-\u2fef\u3001-\ud7ff\uf900-\ufdcf\ufdf0-\ufffd]|[\ud800-\udb7f][\udc00-\udfff])(?:[\-0-:A-Z_a-z\xb7\xc0-\xd6\xd8-\xf6\xf8-\u037d\u037f-\u1fff\u200c\u200d\u203f\u2040\u2070-\u218f\u2c00-\u2fef\u3001-\ud7ff\uf900-\ufdcf\ufdf0-\ufffd]|[\ud800-\udb7f][\udc00-\udfff])*)(?=[.,;!\^\s#()\[\]\{\}"'<>])/;
-      this._blank = /^_:((?:[0-9A-Z_a-z\xc0-\xd6\xd8-\xf6\xf8-\u02ff\u0370-\u037d\u037f-\u1fff\u200c\u200d\u2070-\u218f\u2c00-\u2fef\u3001-\ud7ff\uf900-\ufdcf\ufdf0-\ufffd]|[\ud800-\udb7f][\udc00-\udfff])(?:\.?[\-0-9A-Z_a-z\xb7\xc0-\xd6\xd8-\xf6\xf8-\u037d\u037f-\u1fff\u200c\u200d\u203f\u2040\u2070-\u218f\u2c00-\u2fef\u3001-\ud7ff\uf900-\ufdcf\ufdf0-\ufffd]|[\ud800-\udb7f][\udc00-\udfff])*)(?:[ \t]+|(?=\.?[,;:\s#()\[\]\{\}"'<>]))/;
-      this._number = /^[\-+]?(?:(\d+\.\d*|\.?\d+)[eE][\-+]?|\d*(\.)?)\d+(?=\.?[,;:\s#()\[\]\{\}"'<>])/;
-      this._boolean = /^(?:true|false)(?=[.,;\s#()\[\]\{\}"'<>])/;
-      this._atKeyword = /^@[a-z]+(?=[\s#<:])/i;
-      this._keyword = /^(?:PREFIX|BASE|VERSION|GRAPH)(?=[\s#<])/i;
-      this._shortPredicates = /^a(?=[\s#()\[\]\{\}"'<>])/;
-      this._newline = /^[ \t]*(?:#[^\n\r]*)?(?:\r\n|\n|\r)[ \t]*/;
-      this._comment = /#([^\n\r]*)/;
-      this._whitespace = /^[ \t]+/;
-      this._endOfFile = /^(?:#[^\n\r]*)?$/;
+      this._iri = /<((?:[^ <>{}\\]|\\[uU])+)>[ \t]*/y;
+      this._unescapedIri = /<([^\x00-\x20<>\\"\{\}\|\^\`]*)>[ \t]*/y;
+      this._simpleQuotedString = /"([^"\\\r\n]*)"(?=[^"])/y;
+      this._simpleApostropheString = /'([^'\\\r\n]*)'(?=[^'])/y;
+      this._langcode = /@([a-z]+(?:-[a-z0-9]+)*)(?=[^a-z0-9])/iy;
+      this._variable = /\?(?:(?:[A-Z_a-z\xc0-\xd6\xd8-\xf6\xf8-\u02ff\u0370-\u037d\u037f-\u1fff\u200c\u200d\u2070-\u218f\u2c00-\u2fef\u3001-\ud7ff\uf900-\ufdcf\ufdf0-\ufffd]|[\ud800-\udb7f][\udc00-\udfff])(?:[\-0-9:A-Z_a-z\xb7\xc0-\xd6\xd8-\xf6\xf8-\u037d\u037f-\u1fff\u200c\u200d\u203f\u2040\u2070-\u218f\u2c00-\u2fef\u3001-\ud7ff\uf900-\ufdcf\ufdf0-\ufffd]|[\ud800-\udb7f][\udc00-\udfff])*)(?=[.,;!\^\s#()\[\]\{\}"'<>])/y;
+      this._blank = /_:((?:[0-9A-Z_a-z\xc0-\xd6\xd8-\xf6\xf8-\u02ff\u0370-\u037d\u037f-\u1fff\u200c\u200d\u2070-\u218f\u2c00-\u2fef\u3001-\ud7ff\uf900-\ufdcf\ufdf0-\ufffd]|[\ud800-\udb7f][\udc00-\udfff])(?:\.?[\-0-9A-Z_a-z\xb7\xc0-\xd6\xd8-\xf6\xf8-\u037d\u037f-\u1fff\u200c\u200d\u203f\u2040\u2070-\u218f\u2c00-\u2fef\u3001-\ud7ff\uf900-\ufdcf\ufdf0-\ufffd]|[\ud800-\udb7f][\udc00-\udfff])*)(?:[ \t]+|(?=\.?[,;:!\^\s#()\[\]\{\}"'<>]))/y;
+      this._number = /[\-+]?(?:(\d+\.\d*|\.?\d+)[eE][\-+]?\d+|(?=\.?\d)\d*(?:(\.)\d+)?)(?=\.?[,;:!\^\s#()\[\]\{\}"'<>])/y;
+      this._boolean = /(?:true|false)(?=[.,;!\^\s#()\[\]\{\}"'<>])/y;
+      this._atKeyword = /@[a-z]+(?=[\s#<:"'.])/iy;
+      this._keyword = /(?:PREFIX|BASE|VERSION|GRAPH)(?=[\s#<"'])/iy;
+      this._n3Verb = /(?:has|is|of)(?=[\s#()\[\]\{\}"'<>?_+\-0-9])/y;
+      this._n3Id = /id(?=[\s#<])/y;
+      this._shortPredicates = /a(?=[\s#()\[\]\{\}"'<>])/y;
+      this._commentLine = /[ \t]*#([^\n\r]*)(?:\r\n|\n|\r)([ \t]*)/y;
+      this._whitespace = /[ \t]+/y;
       options = options || {};
       this._isImpliedBy = options.isImpliedBy;
       if (this._lineMode = !!options.lineMode) {
@@ -3003,8 +1364,19 @@
           if (!(key in lineModeRegExps) && this[key] instanceof RegExp)
             this[key] = invalidRegExp;
         }
+        this._keyword = /VERSION(?=[\s#<"])/y;
       } else {
         this._n3Mode = options.n3 !== false;
+      }
+      this._directive = null;
+      if (options.directives && options.directives.length !== 0) {
+        for (const name of options.directives) {
+          if (!/^[a-z]+$/i.test(name) || reservedWords.test(name))
+            throw new Error(`Invalid directive name: "${name}"`);
+        }
+        this._directive = new RegExp(`(?:${options.directives.join("|")})(?=[\\s#<])`, "iy");
+        this._directiveMaxLength = Math.max(...options.directives.map((name) => name.length));
+        this._directiveStarts = options.directives.map((name) => name[0].toLowerCase() + name[0].toUpperCase()).join("");
       }
       this.comments = !!options.comments;
       this._literalClosingPos = 0;
@@ -3012,38 +1384,79 @@
     // ## Private methods
     // ### `_tokenizeToEnd` tokenizes as for as possible, emitting tokens through the callback
     _tokenizeToEnd(callback, inputFinished) {
-      let input = this._input;
-      let currentLineLength = input.length;
+      const input = this._input;
+      let pos = 0;
+      let currentLineLength = this._linePosition + input.length;
       while (true) {
-        let whiteSpaceMatch, comment;
-        while (whiteSpaceMatch = this._newline.exec(input)) {
-          if (this.comments && (comment = this._comment.exec(whiteSpaceMatch[0])))
-            emitToken("comment", comment[1], "", this._line, whiteSpaceMatch[0].length);
-          input = input.substr(whiteSpaceMatch[0].length, input.length);
-          currentLineLength = input.length;
-          this._line++;
-        }
-        if (!whiteSpaceMatch && (whiteSpaceMatch = this._whitespace.exec(input)))
-          input = input.substr(whiteSpaceMatch[0].length, input.length);
-        if (this._endOfFile.test(input)) {
-          if (inputFinished) {
-            if (this.comments && (comment = this._comment.exec(input)))
-              emitToken("comment", comment[1], "", this._line, input.length);
-            input = null;
-            emitToken("eof", "", "", this._line, 0);
+        while (true) {
+          let charCode = input.charCodeAt(pos), separatorLength = 0;
+          if (charCode === SPACE || charCode === TAB) {
+            const next = input.charCodeAt(pos + 1);
+            separatorLength = next === SPACE || next === TAB ? execAt(this._whitespace, input, pos)[0].length : 1;
+            charCode = input.charCodeAt(pos + separatorLength);
           }
-          return this._input = input;
+          if (charCode === HASH) {
+            const comment = execAt(this._commentLine, input, pos);
+            if (comment) {
+              const commentLength = comment[0].length;
+              if (!inputFinished && pos + commentLength === input.length && input.charCodeAt(input.length - 1) === CR)
+                return this._suspend(input, pos, currentLineLength);
+              if (this.comments)
+                emitComment(comment[1], this._line, currentLineLength - (input.length - pos) + separatorLength);
+              pos += commentLength;
+              currentLineLength = input.length - pos + comment[2].length;
+              this._line++;
+            } else {
+              pos += separatorLength;
+              if (!inputFinished)
+                return this._suspend(input, pos, currentLineLength);
+              if (this.comments)
+                emitComment(input.slice(pos + 1), this._line, currentLineLength - (input.length - pos));
+              pos = input.length;
+              break;
+            }
+          } else if (charCode === LF || charCode === CR) {
+            if (!inputFinished && charCode === CR && pos + separatorLength + 1 === input.length)
+              return this._suspend(input, pos, currentLineLength);
+            separatorLength += charCode === CR && input.charCodeAt(pos + separatorLength + 1) === LF ? 2 : 1;
+            let indentationLength = 0;
+            const next = input.charCodeAt(pos + separatorLength);
+            if (next === SPACE || next === TAB) {
+              const following = input.charCodeAt(pos + separatorLength + 1);
+              indentationLength = following === SPACE || following === TAB ? execAt(this._whitespace, input, pos + separatorLength)[0].length : 1;
+            }
+            pos += separatorLength + indentationLength;
+            currentLineLength = input.length - pos + indentationLength;
+            this._line++;
+          } else {
+            pos += separatorLength;
+            break;
+          }
         }
-        const line = this._line, firstChar = input[0];
-        let type = "", value = "", prefix = "", match = null, matchLength = 0, inconclusive = false;
+        if (pos >= input.length) {
+          if (inputFinished && this._previousMarker === "^^")
+            return reportSyntaxError(this, input, pos);
+          this._linePosition = currentLineLength;
+          if (inputFinished) {
+            emitToken("eof", "", "", this._line, currentLineLength, 0);
+            return this._input = null;
+          }
+          return this._input = "";
+        }
+        const line = this._line, firstChar = input[pos];
+        let type = "", value = "", prefix = "", match = null, matchLength = 0, lexicalLength = 0, finalLineLength = 0, inconclusive = false, tripleQuoted = false;
         switch (firstChar) {
           case "^":
-            if (input.length < 3)
+            if (this._previousMarker === "^^")
+              return reportSyntaxError(this, input, pos);
+            if (input.length - pos < 3)
               break;
-            else if (input[1] === "^") {
+            else if (input[pos + 1] === "^") {
               this._previousMarker = "^^";
-              input = input.substr(2);
-              if (input[0] !== "<") {
+              pos += 2;
+              if (input[pos] !== "<") {
+                if (isSeparatorCode(input.charCodeAt(pos)))
+                  continue;
                 inconclusive = true;
                 break;
               }
@@ -3056,38 +1469,43 @@
             }
           // Fall through in case the type is an IRI
           case "<":
-            if (match = this._unescapedIri.exec(input))
+            if (match = execAt(this._unescapedIri, input, pos)) {
               type = "IRI", value = match[1];
-            else if (match = this._iri.exec(input)) {
-              value = this._unescape(match[1]);
+              lexicalLength = match[1].length + 2;
+            } else if (match = execAt(this._iri, input, pos)) {
+              value = this._unescape(match[1], stringEscapeReplacements);
               if (value === null || illegalIriChars.test(value))
-                return reportSyntaxError(this);
+                return reportSyntaxError(this, input, pos);
               type = "IRI";
-            } else if (input.length > 2 && input[1] === "<" && input[2] === "(")
+              lexicalLength = match[1].length + 2;
+            } else if (input.length - pos > 2 && input[pos + 1] === "<" && input[pos + 2] === "(")
               type = "<<(", matchLength = 3;
-            else if (!this._lineMode && input.length > (inputFinished ? 1 : 2) && input[1] === "<")
+            else if (!this._lineMode && input.length - pos > (inputFinished ? 1 : 2) && input[pos + 1] === "<")
               type = "<<", matchLength = 2;
-            else if (this._n3Mode && input.length > 1 && input[1] === "=") {
+            else if (this._n3Mode && input.length - pos > 1 && input[pos + 1] === "=") {
               matchLength = 2;
               if (this._isImpliedBy) type = "abbreviation", value = "<";
               else type = "inverse", value = ">";
-            }
+            } else if (this._n3Mode && input.length - pos > 1 && input[pos + 1] === "-")
+              type = "inversePredicate", matchLength = 2;
             break;
           case ">":
-            if (input.length > 1 && input[1] === ">")
+            if (input.length - pos > 1 && input[pos + 1] === ">")
               type = ">>", matchLength = 2;
             break;
           case "_":
-            if ((match = this._blank.exec(input)) || inputFinished && (match = this._blank.exec(`${input} `)))
+            if ((match = execAt(this._blank, input, pos)) || inputFinished && (match = execAtEnd(this._blank, input, pos))) {
               type = "blank", prefix = "_", value = match[1];
+              lexicalLength = match[1].length + 2;
+            }
             break;
           case '"':
-            if (match = this._simpleQuotedString.exec(input))
+            if (match = execAt(this._simpleQuotedString, input, pos))
               value = match[1];
             else {
-              ({ value, matchLength } = this._parseLiteral(input));
+              ({ value, matchLength, finalLineLength, tripleQuoted } = this._parseLiteral(input, pos));
               if (value === null)
-                return reportSyntaxError(this);
+                return reportSyntaxError(this, input, pos);
             }
             if (match !== null || matchLength !== 0) {
               type = "literal";
@@ -3096,12 +1514,12 @@
             break;
           case "'":
             if (!this._lineMode) {
-              if (match = this._simpleApostropheString.exec(input))
+              if (match = execAt(this._simpleApostropheString, input, pos))
                 value = match[1];
               else {
-                ({ value, matchLength } = this._parseLiteral(input));
+                ({ value, matchLength, finalLineLength, tripleQuoted } = this._parseLiteral(input, pos));
                 if (value === null)
-                  return reportSyntaxError(this);
+                  return reportSyntaxError(this, input, pos);
               }
               if (match !== null || matchLength !== 0) {
                 type = "literal";
@@ -3110,17 +1528,21 @@
             }
             break;
           case "?":
-            if (this._n3Mode && (match = this._variable.exec(input)))
+            if (this._n3Mode && (match = execAt(this._variable, input, pos)))
               type = "var", value = match[0];
             break;
           case "@":
-            if (this._previousMarker === "literal" && (match = this._langcode.exec(input)) && match[1] !== "version")
-              type = "langcode", value = match[1];
-            else if (match = this._atKeyword.exec(input))
+            if (this._previousMarker === "literal" && (match = execAt(this._langcode, input, pos)) && match[1] !== "version") {
+              const end = pos + match[0].length;
+              if (!inputFinished && input[end] === "-" && input[end + 1] !== "-")
+                match = null;
+              else
+                type = "langcode", value = match[1];
+            } else if (match = execAt(this._atKeyword, input, pos))
               type = match[0];
             break;
           case ".":
-            if (input.length === 1 ? inputFinished : input[1] < "0" || input[1] > "9") {
+            if (input.length - pos === 1 ? inputFinished : input[pos + 1] < "0" || input[pos + 1] > "9") {
               type = ".";
               matchLength = 1;
               break;
@@ -3138,12 +1560,16 @@
           case "9":
           case "+":
           case "-":
-            if (input[1] === "-") {
-              if (this._previousMarker === "langcode" && (match = this._dircode.exec(input)))
-                type = "dircode", matchLength = 2, value = match[1] || match[2], matchLength = value.length + 2;
+            if (input[pos + 1] === "-") {
+              if (this._previousMarker === "langcode") {
+                if (input.startsWith("--ltr", pos))
+                  type = "dircode", value = "ltr", matchLength = 5;
+                else if (input.startsWith("--rtl", pos))
+                  type = "dircode", value = "rtl", matchLength = 5;
+              }
               break;
             }
-            if (match = this._number.exec(input) || inputFinished && (match = this._number.exec(`${input} `))) {
+            if (match = execAt(this._number, input, pos) || inputFinished && (match = execAtEnd(this._number, input, pos))) {
               type = "literal", value = match[0];
               prefix = typeof match[1] === "string" ? xsd.double : typeof match[2] === "string" ? xsd.decimal : xsd.integer;
             }
@@ -3156,28 +1582,43 @@
           case "g":
           case "V":
           case "v":
-            if (match = this._keyword.exec(input))
+            if (match = execAt(this._keyword, input, pos))
               type = match[0].toUpperCase();
             else
               inconclusive = true;
             break;
           case "f":
           case "t":
-            if (match = this._boolean.exec(input))
-              type = "literal", value = match[0], prefix = xsd.boolean;
+            if (testAt(this._boolean, input, pos))
+              type = "literal", value = firstChar === "t" ? "true" : "false", prefix = xsd.boolean, matchLength = value.length;
             else
               inconclusive = true;
             break;
           case "a":
-            if (match = this._shortPredicates.exec(input))
-              type = "abbreviation", value = "a";
+            if (testAt(this._shortPredicates, input, pos))
+              type = "abbreviation", value = "a", matchLength = 1;
+            else
+              inconclusive = true;
+            break;
+          case "h":
+          case "o":
+            if (this._n3Mode && (match = this._matchN3Verb(input, pos, inputFinished)))
+              type = match[0];
+            else
+              inconclusive = true;
+            break;
+          case "i":
+            if (this._n3Mode && testAt(this._n3Id, input, pos))
+              type = "id", matchLength = 2;
+            else if (this._n3Mode && (match = this._matchN3Verb(input, pos, inputFinished)))
+              type = match[0];
             else
               inconclusive = true;
             break;
           case "=":
-            if (this._n3Mode && input.length > 1) {
+            if (this._n3Mode && input.length - pos > 1) {
               type = "abbreviation";
-              if (input[1] !== ">")
+              if (input[pos + 1] !== ">")
                 matchLength = 1, value = "=";
               else
                 matchLength = 2, value = ">";
@@ -3187,10 +1628,10 @@
             if (!this._n3Mode)
               break;
           case ")":
-            if (!inputFinished && (input.length === 1 || input.length === 2 && input[1] === ">")) {
+            if (!inputFinished && (input.length - pos === 1 || input.length - pos === 2 && input[pos + 1] === ">")) {
               break;
             }
-            if (input.length > 2 && input[1] === ">" && input[2] === ">") {
+            if (input.length - pos > 2 && input[pos + 1] === ">" && input[pos + 2] === ">") {
               type = ")>>", matchLength = 3;
               break;
             }
@@ -3207,25 +1648,33 @@
             }
             break;
           case "{":
-            if (!this._lineMode && input.length >= 2) {
-              if (input[1] === "|")
+            if (!this._lineMode && input.length - pos >= 2) {
+              if (input[pos + 1] === "|")
                 type = "{|", matchLength = 2;
               else
                 type = firstChar, matchLength = 1;
             }
             break;
           case "|":
-            if (input.length >= 2 && input[1] === "}")
+            if (input.length - pos >= 2 && input[pos + 1] === "}")
               type = "|}", matchLength = 2;
             break;
           default:
             inconclusive = true;
         }
         if (inconclusive) {
-          if ((this._previousMarker === "@prefix" || this._previousMarker === "PREFIX") && (match = this._prefix.exec(input)))
-            type = "prefix", value = match[1] || "";
-          else if ((match = this._prefixed.exec(input)) || inputFinished && (match = this._prefixed.exec(`${input} `)))
-            type = "prefixed", prefix = match[1] || "", value = this._unescape(match[2]);
+          let end;
+          if ((this._previousMarker === "@prefix" || this._previousMarker === "PREFIX") && input.charCodeAt(end = skipPrefix(input, pos)) === COLON && end + 1 < input.length && (input[end + 1] === "#" || input[end + 1] === "<" || isWhitespace(input.charCodeAt(end + 1)))) {
+            type = "prefix", value = input.slice(pos, end);
+            matchLength = end + 1 - pos;
+          } else if (this._directive !== null && this._directiveStarts.includes(firstChar) && ((match = execAt(this._directive, input, pos)) || inputFinished && input.length - pos <= this._directiveMaxLength && (match = execAtEnd(this._directive, input, pos))))
+            type = match[0].toUpperCase();
+          else if (!this._lineMode && (end = skipPrefixedName(input, pos, inputFinished)) >= 0) {
+            const colon = input.indexOf(":", pos);
+            type = "prefixed", prefix = input.slice(pos, colon);
+            value = this._unescape(input.slice(colon + 1, end), localNameEscapeReplacements);
+            matchLength = end - pos;
+          }
         }
         if (this._previousMarker === "^^") {
           switch (type) {
@@ -3240,84 +1689,170 @@
           }
         }
         if (!type) {
-          if (inputFinished || !/^'''|^"""/.test(input) && /\n|\r/.test(input))
-            return reportSyntaxError(this);
+          if (inputFinished || !input.startsWith("'''", pos) && !input.startsWith('"""', pos) && /\n|\r/.test(input.slice(pos)))
+            return reportSyntaxError(this, input, pos);
           else
-            return this._input = input;
+            return this._suspend(input, pos, currentLineLength);
         }
         const length = matchLength || match[0].length;
-        const token = emitToken(type, value, prefix, line, length);
+        const start = currentLineLength - (input.length - pos);
+        let token;
+        if (finalLineLength) {
+          token = {
+            type,
+            value,
+            prefix,
+            line,
+            start,
+            end: finalLineLength,
+            endLine: this._line,
+            tripleQuoted
+          };
+          callback(null, token);
+        } else if (tripleQuoted) {
+          token = { type, value, prefix, line, start, end: start + length, tripleQuoted };
+          callback(null, token);
+        } else
+          token = emitToken(type, value, prefix, line, start, lexicalLength || length);
         this.previousToken = token;
-        this._previousMarker = type;
-        input = input.substr(length, input.length);
+        this._previousMarker = type === "literal" && (this._previousMarker === "VERSION" || this._previousMarker === "@version") ? "version" : type;
+        pos = Math.min(pos + length, input.length);
+        if (finalLineLength)
+          currentLineLength = input.length - pos + finalLineLength;
       }
-      function emitToken(type, value, prefix, line, length) {
-        const start = input ? currentLineLength - input.length : currentLineLength;
-        const end = start + length;
-        const token = { type, value, prefix, line, start, end };
+      function emitComment(value, line, start) {
+        callback(null, {
+          type: "comment",
+          value,
+          prefix: "",
+          line,
+          start,
+          end: start + value.length + 1
+        });
+      }
+      function emitToken(type, value, prefix, line, start, length) {
+        const token = { type, value, prefix, line, start, end: start + length };
         callback(null, token);
         return token;
       }
-      function reportSyntaxError(self) {
-        callback(self._syntaxError(/^\S*/.exec(input)[0]));
+      function reportSyntaxError(self, input2, pos2) {
+        callback(self._syntaxError(execAt(nonWhitespace, input2, pos2)[0]));
       }
     }
-    // ### `_unescape` replaces N3 escape codes by their corresponding characters
-    _unescape(item) {
-      let invalid = false;
-      const replaced = item.replace(escapeSequence, (sequence, unicode4, unicode8, escapedChar) => {
-        if (typeof unicode4 === "string") {
-          const charCode = Number.parseInt(unicode4, 16);
-          if (isSurrogateCodePoint(charCode)) {
-            invalid = true;
-            return "";
-          }
-          return String.fromCharCode(charCode);
-        }
-        if (typeof unicode8 === "string") {
-          let charCode = Number.parseInt(unicode8, 16);
-          if (isSurrogateCodePoint(charCode)) {
-            invalid = true;
-            return "";
-          }
-          return charCode <= 65535 ? String.fromCharCode(Number.parseInt(unicode8, 16)) : String.fromCharCode(55296 + ((charCode -= 65536) >> 10), 56320 + (charCode & 1023));
-        }
-        if (escapedChar in escapeReplacements)
-          return escapeReplacements[escapedChar];
-        invalid = true;
-        return "";
-      });
-      return invalid ? null : replaced;
+    // ### `_suspend` keeps the unconsumed input until more input arrives
+    _suspend(input, pos, currentLineLength) {
+      this._linePosition = currentLineLength - (input.length - pos);
+      return this._input = input.slice(pos);
     }
-    // ### `_parseLiteral` parses a literal into an unescaped value
-    _parseLiteral(input) {
-      if (input.length >= 3) {
-        const opening = input.match(/^(?:"""|"|'''|'|)/)[0];
-        const openingLength = opening.length;
-        let closingPos = Math.max(this._literalClosingPos, openingLength);
-        while ((closingPos = input.indexOf(opening, closingPos)) > 0) {
+    // ### `_matchN3Verb` matches an N3 verb unless the input is a longer prefixed name
+    _matchN3Verb(input, pos, inputFinished) {
+      const verb = execAt(this._n3Verb, input, pos);
+      if (!verb)
+        return null;
+      const next = input[pos + verb[0].length];
+      if (next !== "-" && next !== "_" && (next < "0" || next > "9") && next !== "\u1680" && next !== "\uFEFF")
+        return verb;
+      if (skipPrefixedName(input, pos, true) >= 0)
+        return null;
+      if (!inputFinished && skipPrefix(input, pos) === input.length)
+        return null;
+      return verb;
+    }
+    // ### `_unescape` replaces N3 escape codes by their corresponding characters,
+    // allowing only the fixed escape sequences from the given replacement table
+    _unescape(item, replacements) {
+      let backslash = item.indexOf("\\");
+      if (backslash < 0)
+        return item;
+      let result = "", start = 0;
+      while (backslash >= 0 && backslash + 1 < item.length) {
+        const escapedChar = item[backslash + 1];
+        let end = backslash + 2, replacement;
+        if (escapedChar === "u" || escapedChar === "U") {
+          end += escapedChar === "u" ? 4 : 8;
+          if (end > item.length)
+            return null;
+          let charCode = 0;
+          for (let i = backslash + 2; i < end; i++) {
+            let digit = item.charCodeAt(i);
+            if (digit >= 48 && digit <= 57)
+              digit -= 48;
+            else if (digit >= 65 && digit <= 70)
+              digit -= 65 - 10;
+            else if (digit >= 97 && digit <= 102)
+              digit -= 97 - 10;
+            else
+              return null;
+            charCode = charCode * 16 + digit;
+          }
+          if (!isValidCodePoint(charCode))
+            return null;
+          replacement = String.fromCodePoint(charCode);
+        } else {
+          if (!(escapedChar in replacements))
+            return null;
+          replacement = replacements[escapedChar];
+        }
+        result += item.slice(start, backslash) + replacement;
+        start = end;
+        backslash = item.indexOf("\\", start);
+      }
+      return result + item.slice(start);
+    }
+    // ### `_parseLiteral` parses a literal at the given position into an unescaped value
+    _parseLiteral(input, pos) {
+      if (input.length - pos >= 3) {
+        const quote = input[pos];
+        const openingLength = input[pos + 1] === quote && input[pos + 2] === quote ? 3 : 1;
+        let opening = quote;
+        if (openingLength === 3)
+          opening = quote === '"' ? '"""' : "'''";
+        let closingPos = pos + Math.max(this._literalClosingPos, openingLength);
+        while ((closingPos = input.indexOf(opening, closingPos)) > pos) {
           let backslashCount = 0;
           while (input[closingPos - backslashCount - 1] === "\\")
             backslashCount++;
           if (backslashCount % 2 === 0) {
-            const raw = input.substring(openingLength, closingPos);
-            const lines = raw.split(/\r\n|\r|\n/).length - 1;
-            const matchLength = closingPos + openingLength;
-            if (openingLength === 1 && lines !== 0 || openingLength === 3 && this._lineMode)
+            const raw = input.substring(pos + openingLength, closingPos), lines = raw.split(/\r\n|\r|\n/), lineCount = lines.length - 1;
+            const matchLength = closingPos - pos + openingLength;
+            if (openingLength === 1 && lineCount !== 0 || openingLength === 3 && this._lineMode)
               break;
-            this._line += lines;
-            return { value: this._unescape(raw), matchLength };
+            this._line += lineCount;
+            const finalLineLength = lineCount === 0 ? 0 : lines[lines.length - 1].length + openingLength;
+            return {
+              value: this._unescape(raw, stringEscapeReplacements),
+              matchLength,
+              finalLineLength,
+              tripleQuoted: openingLength === 3
+            };
           }
           closingPos++;
         }
-        this._literalClosingPos = input.length - openingLength + 1;
+        this._literalClosingPos = input.length - pos - openingLength + 1;
       }
-      return { value: "", matchLength: 0 };
+      return { value: "", matchLength: 0, finalLineLength: 0, tripleQuoted: false };
+    }
+    // ### `_tryTokenizeToEnd` tokenizes as far as possible, reporting failures through the callback
+    _tryTokenizeToEnd(callback, inputFinished) {
+      let callbackError;
+      try {
+        this._tokenizeToEnd((error, token) => {
+          try {
+            return callback(error, token);
+          } catch (thrown) {
+            throw callbackError = thrown;
+          }
+        }, inputFinished);
+      } catch (error) {
+        if (error === callbackError || !(error instanceof RangeError))
+          throw error;
+        callback(this._syntaxError(null, `Token too long on line ${this._line}.`));
+      }
     }
     // ### `_syntaxError` creates a syntax error for the given issue
-    _syntaxError(issue) {
+    _syntaxError(issue, message = `Unexpected "${issue}" on line ${this._line}.`) {
       this._input = null;
-      const err = new Error(`Unexpected "${issue}" on line ${this._line}.`);
+      const err = new Error(message);
       err.context = {
         token: void 0,
         line: this._line,
@@ -3325,52 +1860,87 @@
       };
       return err;
     }
+    // ### `_startTokenization` resets the lexer state for a new input
+    _startTokenization() {
+      this._line = 1;
+      this._linePosition = 0;
+      this._previousMarker = void 0;
+      this.previousToken = void 0;
+      this._literalClosingPos = 0;
+      this._input = void 0;
+      return this._tokenization = {};
+    }
+    // ### `_tokenizeString` synchronously emits the tokens of a complete string through the callback,
+    // so that the caller can consume each token without the lexer collecting them all first
+    _tokenizeString(input, callback) {
+      this._startTokenization();
+      this._input = this._readStartingBom(input);
+      this._tryTokenizeToEnd(callback, true);
+    }
     // ### Strips off any starting UTF BOM mark.
     _readStartingBom(input) {
-      return input.startsWith("\uFEFF") ? input.substr(1) : input;
+      if (input.startsWith("\uFEFF")) {
+        this._linePosition = 1;
+        return input.slice(1);
+      }
+      return input;
     }
     // ## Public methods
     // ### `tokenize` starts the transformation of an N3 document into an array of tokens.
     // The input can be a string or a stream.
+    // Token ranges use one-based lines and zero-based, end-exclusive UTF-16 columns.
+    // Separator whitespace counts towards the next token's start, outside either range.
+    // Multiline tokens also have endLine; their end column is relative to that line.
     tokenize(input, callback) {
-      this._line = 1;
+      const tokenization = this._startTokenization();
       if (typeof input === "string") {
         this._input = this._readStartingBom(input);
         if (typeof callback === "function")
-          queueMicrotask(() => this._tokenizeToEnd(callback, true));
+          queueMicrotask(() => {
+            if (this._tokenization === tokenization)
+              this._tryTokenizeToEnd(callback, true);
+          });
         else {
           const tokens = [];
           let error;
-          this._tokenizeToEnd((e, t) => e ? error = e : tokens.push(t), true);
+          this._tryTokenizeToEnd((e, t) => e ? error = e : tokens.push(t), true);
           if (error) throw error;
           return tokens;
         }
       } else {
-        this._pendingBuffer = null;
+        let decoder, retryLength = 0;
         if (typeof input.setEncoding === "function")
           input.setEncoding("utf8");
         input.on("data", (data) => {
-          if (this._input !== null && data.length !== 0) {
-            if (this._pendingBuffer) {
-              data = import_buffer.Buffer.concat([this._pendingBuffer, data]);
-              this._pendingBuffer = null;
+          if (this._tokenization === tokenization && this._input !== null && data.length !== 0) {
+            if (typeof data !== "string") {
+              decoder = decoder || new TextDecoder("utf-8", { ignoreBOM: true });
+              if (!(data = decoder.decode(data, { stream: true })))
+                return;
             }
-            if (data[data.length - 1] & 128) {
-              this._pendingBuffer = data;
-            } else {
-              if (typeof this._input === "undefined")
-                this._input = this._readStartingBom(typeof data === "string" ? data : data.toString());
-              else
-                this._input += data;
-              this._tokenizeToEnd(callback, false);
+            if (typeof this._input === "undefined")
+              this._input = this._readStartingBom(data);
+            else
+              this._input += data;
+            if (this._input.length >= retryLength) {
+              this._tryTokenizeToEnd(callback, false);
+              retryLength = this._input !== null && this._input.length > MIN_RESCAN_LENGTH ? 2 * this._input.length : 0;
             }
           }
         });
         input.on("end", () => {
-          if (typeof this._input === "string")
-            this._tokenizeToEnd(callback, true);
+          if (this._tokenization === tokenization && this._input !== null) {
+            const rest = decoder ? decoder.decode() : "";
+            if (rest)
+              this._input = typeof this._input === "string" ? this._input + rest : rest;
+            if (typeof this._input === "string")
+              this._tryTokenizeToEnd(callback, true);
+          }
         });
-        input.on("error", callback);
+        input.on("error", (error) => {
+          if (this._tokenization === tokenization)
+            callback(error);
+        });
       }
     }
   };
@@ -3379,6 +1949,7 @@
   var { rdf, xsd: xsd2 } = IRIs_default;
   var DEFAULTGRAPH;
   var _blankNodeCounter = 0;
+  var EMPTY_IRI_ID = "<>";
   var DataFactory = {
     namedNode,
     blankNode,
@@ -3402,7 +1973,7 @@
     // ### Returns whether this object represents the same term as the other
     equals(other) {
       if (other instanceof _Term)
-        return this.id === other.id;
+        return this.id === other.id && this.termType === other.termType;
       return !!other && this.termType === other.termType && this.value === other.value;
     }
     // ### Implement hashCode for Immutable.js, since we implement `equals`
@@ -3419,12 +1990,36 @@
     }
   };
   var NamedNode2 = class extends Term {
+    // ### Creates a named node
+    /**
+     * @deprecated Create named nodes through a data factory instead
+     * (`DataFactory.namedNode(iri)`), so that term validation can be applied;
+     * the constructor assumes an already-validated IRI.
+     */
+    constructor(iri) {
+      if (iri !== "")
+        super(iri);
+      else {
+        super(EMPTY_IRI_ID);
+        Object.defineProperty(this, "value", { value: "" });
+      }
+    }
     // ### The term type of this term
     get termType() {
       return "NamedNode";
     }
   };
   var Literal = class _Literal extends Term {
+    // ### Creates a literal
+    /**
+     * @deprecated Create literals through a data factory instead
+     * (`DataFactory.literal(value, languageOrDatatype)`), so that term
+     * validation can be applied; the constructor takes the internal
+     * id representation and assumes it is already valid.
+     */
+    constructor(id) {
+      super(id);
+    }
     // ### The term type of this term
     get termType() {
       return "Literal";
@@ -3444,7 +2039,7 @@
     get direction() {
       const id = this.id;
       const endPos = id.lastIndexOf('"');
-      const dirPos = id.lastIndexOf("--");
+      const dirPos = id[endPos + 1] === "@" ? id.lastIndexOf("--") : -1;
       return dirPos > endPos && dirPos + 2 < id.length ? id.substr(dirPos + 2).toLowerCase() : "";
     }
     // ### The datatype IRI of this literal
@@ -3477,6 +2072,12 @@
     }
   };
   var BlankNode2 = class extends Term {
+    // ### Creates a blank node
+    /**
+     * @deprecated Create blank nodes through a data factory instead
+     * (`DataFactory.blankNode(name)`), so that term validation can be applied;
+     * the constructor assumes an already-validated name.
+     */
     constructor(name) {
       super(`_:${name}`);
     }
@@ -3490,6 +2091,12 @@
     }
   };
   var Variable = class extends Term {
+    // ### Creates a variable
+    /**
+     * @deprecated Create variables through a data factory instead
+     * (`DataFactory.variable(name)`), so that term validation can be applied;
+     * the constructor assumes an already-validated name.
+     */
     constructor(name) {
       super(`?${name}`);
     }
@@ -3503,6 +2110,11 @@
     }
   };
   var DefaultGraph = class extends Term {
+    // ### Creates the default graph
+    /**
+     * @deprecated Obtain the default graph through a data factory instead
+     * (`DataFactory.defaultGraph()`).
+     */
     constructor() {
       super("");
       return DEFAULTGRAPH || this;
@@ -3518,6 +2130,12 @@
   };
   DEFAULTGRAPH = new DefaultGraph();
   var Quad = class extends Term {
+    // ### Creates a quad
+    /**
+     * @deprecated Create quads through a data factory instead
+     * (`DataFactory.quad(subject, predicate, object, graph)`), so that term
+     * validation can be applied; the constructor assumes already-validated terms.
+     */
     constructor(subject, predicate, object, graph) {
       super("");
       this._subject = subject;
@@ -3574,12 +2192,17 @@
         datatype = xsd2.boolean;
       else if (typeof value === "number") {
         if (Number.isFinite(value))
-          datatype = Number.isInteger(value) ? xsd2.integer : xsd2.double;
+          datatype = Number.isInteger(value) && Math.abs(value) < 1e21 ? xsd2.integer : xsd2.double;
         else {
           datatype = xsd2.double;
           if (!Number.isNaN(value))
             value = value > 0 ? "INF" : "-INF";
         }
+      } else if (typeof value === "bigint")
+        datatype = xsd2.integer;
+      else if (value instanceof Date && !Number.isNaN(value.getTime())) {
+        datatype = xsd2.dateTime;
+        value = value.toISOString();
       }
     }
     return datatype === "" || datatype === xsd2.string ? new Literal(`"${value}"`) : new Literal(`"${value}"^^${datatype}`);
@@ -3606,7 +2229,7 @@
       case "DefaultGraph":
         return DEFAULTGRAPH;
       case "Literal":
-        return literal2(term.value, term.language || term.datatype);
+        return literal2(term.value, !term.language ? term.datatype : term.direction ? { language: term.language, direction: term.direction } : term.language);
       case "Quad":
         return fromQuad(term);
       default:
@@ -3623,6 +2246,8 @@
 
   // ../../node_modules/n3/src/N3Parser.js
   var blankNodePrefix = 0;
+  var dotSegments = /(^|\/)\.\.?($|[/#?])/;
+  var pathDotSegments = /^[^?#]*(?:^|\/)\.\.?(?:$|[/#?])/;
   var N3Parser = class _N3Parser {
     constructor(options) {
       this._contextStack = [];
@@ -3630,20 +2255,42 @@
       options = options || {};
       this._setBase(options.baseIRI);
       options.factory && initDataFactory(this, options.factory);
-      const format = typeof options.format === "string" ? options.format.match(/\w*$/)[0].toLowerCase() : "", isTurtle = /turtle/.test(format), isTriG = /trig/.test(format), isNTriples = /triple/.test(format), isNQuads = /quad/.test(format), isN3 = this._n3Mode = /n3/.test(format), isLineMode = isNTriples || isNQuads;
+      const format = typeof options.format === "string" ? options.format.match(/(?:^|\W)(\w*)$/)[1].toLowerCase() : "", isTurtle = /turtle/.test(format), isTriG = /trig/.test(format), isNTriples = /triple/.test(format), isNQuads = /quad/.test(format), isN3 = this._n3Mode = /n3/.test(format), isLineMode = isNTriples || isNQuads;
+      this._emitCurrent = this._emit;
+      if (isN3) {
+        this._createQuad = this._createQuadInDirection;
+        this._emit = this._emitInDirection;
+        this._emitCurrent = this._emitCurrentInDirection;
+      }
       if (!(this._supportsNamedGraphs = !(isTurtle || isN3)))
         this._readPredicateOrNamedGraph = this._readPredicate;
       this._supportsQuads = !(isTurtle || isTriG || isNTriples || isN3);
       this._isImpliedBy = options.isImpliedBy;
+      this._implicitEmptyPrefix = !!options.implicitEmptyPrefix;
+      this._emptyFormulaAsTrue = !!options.emptyFormulaAsTrue;
       if (isLineMode)
         this._resolveRelativeIRI = (iri) => {
           return null;
         };
       this._blankNodePrefix = typeof options.blankNodePrefix !== "string" ? "" : options.blankNodePrefix.replace(/^(?!_:)/, "_:");
-      this._lexer = options.lexer || new N3Lexer({ lineMode: isLineMode, n3: isN3, isImpliedBy: this._isImpliedBy });
+      this._directives = null;
+      if (options.directives) {
+        this._directives = /* @__PURE__ */ Object.create(null);
+        for (const name of options.directives)
+          this._directives[`@${name.toLowerCase()}`] = this._directives[name.toUpperCase()] = name;
+      }
+      this._lexer = options.lexer || new N3Lexer({
+        lineMode: isLineMode,
+        n3: isN3,
+        isImpliedBy: this._isImpliedBy,
+        directives: options.directives
+      });
       this._explicitQuantifiers = !!options.explicitQuantifiers;
+      this._formulaScopedBlankNodes = !!options.formulaScopedBlankNodes;
       this._parseUnsupportedVersions = !!options.parseUnsupportedVersions;
       this._version = options.version;
+      const maxTripleTermDepth = options.maxTripleTermDepth;
+      this._maxTripleTermDepth = maxTripleTermDepth === Infinity || Number.isInteger(maxTripleTermDepth) && maxTripleTermDepth >= 0 ? maxTripleTermDepth : 1024;
     }
     // ## Static class methods
     // ### `_resetBlankNodePrefix` restarts blank node prefix identification
@@ -3656,35 +2303,76 @@
       if (!baseIRI) {
         this._base = "";
         this._basePath = "";
+        this._basePathHasDotSegments = false;
       } else {
         const fragmentPos = baseIRI.indexOf("#");
         if (fragmentPos >= 0)
           baseIRI = baseIRI.substr(0, fragmentPos);
         this._base = baseIRI;
-        this._basePath = baseIRI.indexOf("/") < 0 ? baseIRI : baseIRI.replace(/[^\/?]*(?:\?.*)?$/, "");
-        baseIRI = baseIRI.match(/^(?:([a-z][a-z0-9+.-]*:))?(?:\/\/[^\/]*)?/i);
+        const queryPos = baseIRI.indexOf("?");
+        const path = queryPos < 0 ? baseIRI : baseIRI.substr(0, queryPos);
+        this._basePath = baseIRI.indexOf("/") < 0 ? baseIRI : path.substr(0, path.lastIndexOf("/") + 1);
+        const base = baseIRI;
+        baseIRI = baseIRI.match(/^(?:([a-z][a-z0-9+.-]*:))?(\/\/[^\/?#]*)?/i);
         this._baseRoot = baseIRI[0];
         this._baseScheme = baseIRI[1];
+        if (baseIRI[2] !== void 0 && (base.length === this._baseRoot.length || base[this._baseRoot.length] === "?"))
+          this._basePath = `${this._baseRoot}/`;
+        this._basePathHasDotSegments = dotSegments.test(this._basePath);
       }
+    }
+    // ### `_enterTripleTerm` stores the current parsing context when entering a triple term,
+    // failing if triple terms nest deeper than the maximum depth
+    _enterTripleTerm(type, subject, predicate, token) {
+      if (this._tripleTermDepth >= this._maxTripleTermDepth) {
+        this._error(`Triple terms nested deeper than ${this._maxTripleTermDepth} level${this._maxTripleTermDepth === 1 ? "" : "s"}`, token);
+        return false;
+      }
+      this._tripleTermDepth++;
+      this._saveContext(type, this._graph, subject, predicate, null);
+      this._graph = null;
+      return true;
     }
     // ### `_saveContext` stores the current parsing context
     // when entering a new scope (list, blank node, formula)
     _saveContext(type, graph, subject, predicate, object) {
-      const n3Mode = this._n3Mode;
-      this._contextStack.push({
+      if (!this._n3Mode) {
+        this._contextStack.push({ type, subject, predicate, object, graph });
+        return;
+      }
+      const context = {
         type,
         subject,
         predicate,
         object,
         graph,
-        inverse: n3Mode ? this._inversePredicate : false,
-        blankPrefix: n3Mode ? this._prefixes._ : "",
-        quantified: n3Mode ? this._quantified : null
-      });
-      if (n3Mode) {
-        this._inversePredicate = false;
+        inverse: this._inversePredicate,
+        expectOf: this._expectOf,
+        blankPrefix: this._prefixes._,
+        prefixChanges: this._prefixChanges,
+        quantifiedChanges: this._quantifiedChanges,
+        emptyFormula: this._emptyFormula
+      };
+      if (type === "formula") {
+        context.base = [
+          this._base,
+          this._basePath,
+          this._baseRoot,
+          this._baseScheme,
+          this._basePathHasDotSegments
+        ];
+        this._prefixChanges = [];
+      }
+      this._contextStack.push(context);
+      this._inversePredicate = false;
+      this._expectOf = false;
+      if (!this._formulaScopedBlankNodes || type === "formula") {
         this._prefixes._ = this._graph ? `${this._graph.value}.` : ".";
-        this._quantified = Object.create(this._quantified);
+        this._quantifiedChanges = [];
+      }
+      if (type === "formula") {
+        this._subject = null;
+        this._emptyFormula = true;
       }
     }
     // ### `_restoreContext` restores the parent context
@@ -3699,8 +2387,25 @@
       this._graph = context.graph;
       if (this._n3Mode) {
         this._inversePredicate = context.inverse;
+        this._expectOf = context.expectOf;
+        if (type === "formula")
+          [
+            this._base,
+            this._basePath,
+            this._baseRoot,
+            this._baseScheme,
+            this._basePathHasDotSegments
+          ] = context.base;
+        if (this._prefixChanges !== context.prefixChanges) {
+          undoChanges(this._prefixes, this._prefixChanges);
+          this._prefixChanges = context.prefixChanges;
+        }
         this._prefixes._ = context.blankPrefix;
-        this._quantified = context.quantified;
+        if (this._quantifiedChanges !== context.quantifiedChanges) {
+          undoChanges(this._quantified, this._quantifiedChanges);
+          this._quantifiedChanges = context.quantifiedChanges;
+        }
+        this._emptyFormula = context.emptyFormula;
       }
     }
     // ### `_readBeforeTopContext` is called once only at the start of parsing.
@@ -3743,10 +2448,35 @@
         case "GRAPH":
           if (this._supportsNamedGraphs)
             return this._readNamedGraphLabel;
-        // Otherwise, the next token must be a subject
+        // Otherwise, the next token must be a subject, unless it is an additional directive
+        default:
+          if (this._directives !== null && token.type in this._directives && this._graph === null) {
+            this._sparqlStyle = token.type[0] !== "@";
+            this._directiveCallback(this._directives[token.type]);
+            return this._readDeclarationPunctuation;
+          }
+          return this._readSubject(token);
+      }
+    }
+    // ### `_readInFormulaContext` reads a token at the statement level of a formula
+    _readInFormulaContext(token) {
+      switch (token.type) {
+        case "PREFIX":
+          this._sparqlStyle = true;
+        case "@prefix":
+          return this._readPrefix;
+        case "BASE":
+          this._sparqlStyle = true;
+        case "@base":
+          return this._readBaseIRI;
         default:
           return this._readSubject(token);
       }
+    }
+    // ### `_getStatementReader` returns the reader for the current statement scope
+    _getStatementReader() {
+      const context = this._contextStack[this._contextStack.length - 1];
+      return context && context.type === "formula" ? this._readInFormulaContext : this._readInTopContext;
     }
     // ### `_readEntity` reads an IRI, prefixed name, blank node, or variable
     _readEntity(token, quantifier) {
@@ -3784,9 +2514,21 @@
         value = this._quantified[value.id];
       return value;
     }
+    // ### `_readList` starts reading a list in the subject, predicate, or object position
+    _readList(token, subject, predicate, object) {
+      const stack = this._contextStack, parent = stack.length && stack[stack.length - 1];
+      if (parent.type === "<<") {
+        return this._error("Unexpected list in reified triple", token);
+      }
+      this._saveContext("list", this._graph, subject, predicate, object);
+      this._subject = null;
+      return this._readListItem;
+    }
     // ### `_readSubject` reads a quad's subject
     _readSubject(token) {
       this._predicate = null;
+      if (token.type !== "}")
+        this._emptyFormula = false;
       switch (token.type) {
         case "[":
           this._saveContext(
@@ -3798,13 +2540,7 @@
           );
           return this._readBlankNodeHead;
         case "(":
-          const stack = this._contextStack, parent = stack.length && stack[stack.length - 1];
-          if (parent.type === "<<") {
-            return this._error("Unexpected list in reified triple", token);
-          }
-          this._saveContext("list", this._graph, this.RDF_NIL, null, null);
-          this._subject = null;
-          return this._readListItem;
+          return this._readList(token, this.RDF_NIL, null, null);
         case "{":
           if (!this._n3Mode)
             return this._error("Unexpected graph", token);
@@ -3815,7 +2551,7 @@
             null,
             null
           );
-          return this._readSubject;
+          return this._readInFormulaContext;
         case "}":
           return this._readPunctuation(token);
         case "@forSome":
@@ -3838,19 +2574,16 @@
           if (token.prefix.length === 0) {
             this._literalValue = token.value;
             return this._completeSubjectLiteral;
-          } else
+          } else {
             this._subject = this._factory.literal(token.value, this._factory.namedNode(token.prefix));
-          break;
+            return this._getPathReader(this._readPredicateOrNamedGraph);
+          }
         case "<<(":
           if (!this._n3Mode)
             return this._error("Disallowed triple term as subject", token);
-          this._saveContext("<<(", this._graph, null, null, null);
-          this._graph = null;
-          return this._readSubject;
+          return this._enterTripleTerm("<<(", null, null, token) && this._readSubject;
         case "<<":
-          this._saveContext("<<", this._graph, null, null, null);
-          this._graph = null;
-          return this._readSubject;
+          return this._enterTripleTerm("<<", null, null, token) && this._readSubject;
         default:
           if ((this._subject = this._readEntity(token)) === void 0)
             return;
@@ -3862,22 +2595,46 @@
     // ### `_readPredicate` reads a quad's predicate
     _readPredicate(token) {
       const type = token.type;
+      let pathable = false;
       switch (type) {
         case "inverse":
           this._inversePredicate = true;
         case "abbreviation":
           this._predicate = this.ABBREVIATIONS[token.value];
           break;
+        case "has":
+          return this._readPredicateAfterVerb;
+        case "is":
+          this._inversePredicate = true;
+          this._expectOf = true;
+          return this._readPredicateAfterVerb;
+        case "inversePredicate":
+          this._inversePredicate = true;
+          return this._readPredicateAfterVerb;
+        case "|}":
+          this._subject = null;
+          return this._readAnnotationBlockPunctuation(token);
         case ".":
         case "]":
         case "}":
-        case "|}":
-          if (this._predicate === null)
+          if (this._predicate === null && !this._n3Mode)
             return this._error(`Unexpected ${type}`, token);
           this._subject = null;
           return type === "]" ? this._readBlankNodeTail(token) : this._readPunctuation(token);
         case ";":
           return this._predicate !== null ? this._readPredicate : this._error("Expected predicate but got ;", token);
+        case "literal":
+          if (!this._n3Mode)
+            return this._error("Unexpected literal", token);
+          if (token.prefix.length === 0) {
+            this._literalValue = token.value;
+            return this._completePredicateLiteral;
+          } else
+            this._predicate = this._factory.literal(token.value, this._factory.namedNode(token.prefix));
+          pathable = true;
+          break;
+        case "(":
+          return this._n3Mode ? this._readList(token, this._subject, this.RDF_NIL, null) : this._error(`Expected entity but got ${type}`, token);
         case "[":
           if (this._n3Mode) {
             this._saveContext(
@@ -3889,25 +2646,54 @@
             );
             return this._readBlankNodeHead;
           }
+          return this._error("Disallowed blank node as predicate", token);
+        case "{":
+          if (this._n3Mode) {
+            this._saveContext(
+              "formula",
+              this._graph,
+              this._subject,
+              this._graph = this._factory.blankNode(),
+              null
+            );
+            return this._readSubject;
+          }
+          return this._readEntity(token);
         case "blank":
           if (!this._n3Mode)
             return this._error("Disallowed blank node as predicate", token);
         default:
           if ((this._predicate = this._readEntity(token)) === void 0)
             return;
+          pathable = this._n3Mode;
       }
       this._validAnnotation = true;
-      return this._readObject;
+      return pathable ? this._getPathReader(this._readObject, "predicate") : this._readObject;
+    }
+    // ### `_readPredicateAfterVerb` reads the predicate following `has` or `is`
+    _readPredicateAfterVerb(token) {
+      if (token.type === "has" || token.type === "is" || token.type === "of" || token.type === "inversePredicate")
+        return this._error(`Expected expression but got ${token.type}`, token);
+      return this._readPredicate(token);
     }
     // ### `_readObject` reads a quad's object
     _readObject(token) {
+      if (this._expectOf) {
+        if (token.type !== "of")
+          return this._error(`Expected of but got ${token.type}`, token);
+        this._expectOf = false;
+        return this._readObject;
+      }
       switch (token.type) {
         case "literal":
           if (token.prefix.length === 0) {
             this._literalValue = token.value;
             return this._readDataTypeOrLang;
-          } else
+          } else {
             this._object = this._factory.literal(token.value, this._factory.namedNode(token.prefix));
+            if (this._n3Mode)
+              return this._getPathReader(this._getContextEndReader());
+          }
           break;
         case "[":
           this._saveContext(
@@ -3919,13 +2705,7 @@
           );
           return this._readBlankNodeHead;
         case "(":
-          const stack = this._contextStack, parent = stack.length && stack[stack.length - 1];
-          if (parent.type === "<<") {
-            return this._error("Unexpected list in reified triple", token);
-          }
-          this._saveContext("list", this._graph, this._subject, this._predicate, this.RDF_NIL);
-          this._subject = null;
-          return this._readListItem;
+          return this._readList(token, this._subject, this._predicate, this.RDF_NIL);
         case "{":
           if (!this._n3Mode)
             return this._error("Unexpected graph", token);
@@ -3936,15 +2716,11 @@
             this._predicate,
             this._graph = this._factory.blankNode()
           );
-          return this._readSubject;
+          return this._readInFormulaContext;
         case "<<(":
-          this._saveContext("<<(", this._graph, this._subject, this._predicate, null);
-          this._graph = null;
-          return this._readSubject;
+          return this._enterTripleTerm("<<(", this._subject, this._predicate, token) && this._readSubject;
         case "<<":
-          this._saveContext("<<", this._graph, this._subject, this._predicate, null);
-          this._graph = null;
-          return this._readSubject;
+          return this._enterTripleTerm("<<", this._subject, this._predicate, token) && this._readSubject;
         default:
           if ((this._object = this._readEntity(token)) === void 0)
             return;
@@ -3974,22 +2750,49 @@
         if (parentParent.type === "<<") {
           return this._error("Unexpected compound blank node expression in reified triple", token);
         }
+        if (token.type === "id")
+          return this._readIriPropertyListId;
         this._predicate = null;
         return this._readPredicate(token);
       }
+    }
+    // ### `_readIriPropertyListId` replaces a property list's blank node with its IRI
+    _readIriPropertyListId(token) {
+      const iri = this._readEntity(token);
+      if (iri === void 0)
+        return;
+      if (iri.termType !== "NamedNode")
+        return this._error(`Expected IRI after id but got ${token.type}`, token);
+      const placeholder = this._subject;
+      this._subject = iri;
+      const context = this._contextStack[this._contextStack.length - 1];
+      if (context.subject === placeholder)
+        context.subject = iri;
+      if (context.predicate === placeholder)
+        context.predicate = iri;
+      if (context.object === placeholder)
+        context.object = iri;
+      this._predicate = null;
+      return this._readIriPropertyListPredicate;
+    }
+    // ### `_readIriPropertyListPredicate` requires properties after an IRI property list ID
+    _readIriPropertyListPredicate(token) {
+      if (token.type === ";" || token.type === "]" || token.type === "." || token.type === "}")
+        return this._error(`Expected predicate but got ${token.type}`, token);
+      return this._readPredicate(token);
     }
     // ### `_readBlankNodeTail` reads the end of a blank node
     _readBlankNodeTail(token) {
       if (token.type !== "]")
         return this._readBlankNodePunctuation(token);
       if (this._subject !== null)
-        this._emit(this._subject, this._predicate, this._object, this._graph);
+        this._emitCurrent(this._subject, this._predicate, this._object, this._graph);
       const empty = this._predicate === null;
       this._restoreContext("blank", token);
       if (this._object !== null)
         return this._getContextEndReader();
       else if (this._predicate !== null)
-        return this._readObject;
+        return this._getPathReader(this._readObject, "predicate");
       else
         return empty ? this._readPredicateOrNamedGraph : this._readPredicateAfterBlank;
     }
@@ -4031,14 +2834,28 @@
           break;
         case ")":
           this._restoreContext("list", token);
-          if (stack.length !== 0 && stack[stack.length - 1].type === "list")
+          if (stack.length !== 0 && stack[stack.length - 1].type === "list") {
+            if (this._n3Mode) {
+              if (previousList !== null)
+                this._emit(previousList, this.RDF_REST, this.RDF_NIL, this._graph);
+              this._saveContext("item", this._graph, this._subject, this._predicate, this._object);
+              this._subject = this._object, this._predicate = null;
+              return this._getPathReader(this._readListItem);
+            }
             this._emit(this._subject, this._predicate, this._object, this._graph);
+          }
           if (this._predicate === null) {
-            next = this._readPredicate;
+            next = this._n3Mode ? this._getPathReader(this._readPredicate) : this._readPredicate;
             if (this._subject === this.RDF_NIL)
+              return next;
+          } else if (this._object === null) {
+            next = this._getPathReader(this._readObject, "predicate");
+            if (this._predicate === this.RDF_NIL)
               return next;
           } else {
             next = this._getContextEndReader();
+            if (this._n3Mode)
+              next = this._getPathReader(next);
             if (this._object === this.RDF_NIL)
               return next;
           }
@@ -4056,17 +2873,30 @@
         case "{":
           if (!this._n3Mode)
             return this._error("Unexpected graph", token);
+          list = this._factory.blankNode();
+          item = this._factory.blankNode();
+          if (previousList === null) {
+            if (parent.predicate === null)
+              parent.subject = list;
+            else
+              parent.object = list;
+          } else {
+            this._emit(previousList, this.RDF_REST, list, this._graph);
+          }
+          this._emit(list, this.RDF_FIRST, item, this._graph);
           this._saveContext(
             "formula",
             this._graph,
-            this._subject,
-            this._predicate,
-            this._graph = this._factory.blankNode()
+            list,
+            this.RDF_FIRST,
+            this._graph = item
           );
-          return this._readSubject;
+          this._subject = null;
+          return this._readInFormulaContext;
+        case "<<(":
         case "<<":
-          this._saveContext("<<", this._graph, null, null, null);
-          this._graph = null;
+          if (!this._enterTripleTerm(token.type, null, null, token))
+            return;
           next = this._readSubject;
           break;
         default:
@@ -4075,18 +2905,20 @@
       }
       if (list === null)
         this._subject = list = this._factory.blankNode();
-      if (token.type === "<<")
+      if (token.type === "<<" || token.type === "<<(")
         stack[stack.length - 1].subject = this._subject;
       if (previousList === null) {
         if (parent.predicate === null)
           parent.subject = list;
+        else if (parent.object === null)
+          parent.predicate = list;
         else
           parent.object = list;
       } else {
         this._emit(previousList, this.RDF_REST, list, this._graph);
       }
       if (item !== null) {
-        if (this._n3Mode && (token.type === "IRI" || token.type === "prefixed")) {
+        if (this._n3Mode && (token.type === "IRI" || token.type === "prefixed" || token.type === "var" || token.type === "blank" || token.type === "literal")) {
           this._saveContext("item", this._graph, list, this.RDF_FIRST, item);
           this._subject = item, this._predicate = null;
           return this._getPathReader(this._readListItem);
@@ -4104,9 +2936,9 @@
       return this._completeObjectLiteral(token, true);
     }
     // ### `_completeLiteral` completes a literal with an optional datatype or language
+    // Defers possible direction tags without allocating bound callbacks.
     _completeLiteral(token, component2) {
-      let literal3 = this._factory.literal(this._literalValue);
-      let readCb;
+      let literal3, readCb = false;
       switch (token.type) {
         // Create a datatyped literal
         case "type":
@@ -4126,32 +2958,66 @@
           literal3 = this._factory.literal(this._literalValue, token.value);
           this._literalLanguage = token.value;
           token = null;
-          readCb = this._readDirCode.bind(this, component2);
+          this._literalComponent = component2;
+          readCb = true;
           break;
+        // Create a simple string literal by default
+        default:
+          literal3 = this._factory.literal(this._literalValue);
       }
       return { token, literal: literal3, readCb };
     }
-    _readDirCode(component2, listItem, token) {
+    // ### `_readDirCode` reads an optional directional language tag
+    _readDirCode(token) {
+      const component2 = this._literalComponent, listItem = this._literalListItem;
       if (token.type === "dircode") {
         const term = this._factory.literal(this._literalValue, { language: this._literalLanguage, direction: token.value });
         if (component2 === "subject")
           this._subject = term;
+        else if (component2 === "predicate")
+          this._predicate = term;
         else
           this._object = term;
         this._literalLanguage = void 0;
         token = null;
       }
-      if (component2 === "subject")
-        return token === null ? this._readPredicateOrNamedGraph : this._readPredicateOrNamedGraph(token);
+      if (component2 === "subject" || component2 === "predicate") {
+        const next = component2 === "subject" ? this._readPredicateOrNamedGraph : this._readObject;
+        const reader = this._getPathEndReader(token, next, component2);
+        return reader || next.call(this, token);
+      }
       return this._completeObjectLiteralPost(token, listItem);
+    }
+    // Completes a literal in subject or predicate position
+    _completeTermLiteral(token, component2) {
+      const completed = this._completeLiteral(token, component2);
+      if (!completed)
+        return;
+      let next;
+      if (component2 === "subject") {
+        this._subject = completed.literal;
+        next = this._readPredicateOrNamedGraph;
+      } else {
+        this._predicate = completed.literal;
+        this._validAnnotation = true;
+        next = this._readObject;
+      }
+      if (completed.readCb) {
+        this._literalListItem = false;
+        return this._readDirCode;
+      }
+      const reader = this._getPathEndReader(completed.token, next, component2);
+      if (reader)
+        return reader;
+      return next.call(this, completed.token);
     }
     // Completes a literal in subject position
     _completeSubjectLiteral(token) {
-      const completed = this._completeLiteral(token, "subject");
-      this._subject = completed.literal;
-      if (completed.readCb)
-        return completed.readCb.bind(this, false);
-      return this._readPredicateOrNamedGraph;
+      return this._completeTermLiteral(token, "subject");
+    }
+    // Completes a literal in predicate position
+    _completePredicateLiteral(token) {
+      return this._completeTermLiteral(token, "predicate");
     }
     // Completes a literal in object position
     _completeObjectLiteral(token, listItem) {
@@ -4159,11 +3025,21 @@
       if (!completed)
         return;
       this._object = completed.literal;
-      if (completed.readCb)
-        return completed.readCb.bind(this, listItem);
+      if (completed.readCb) {
+        this._literalListItem = listItem;
+        return this._readDirCode;
+      }
       return this._completeObjectLiteralPost(completed.token, listItem);
     }
     _completeObjectLiteralPost(token, listItem) {
+      if (this._n3Mode && (token === null || token.type === "!" || token.type === "^")) {
+        if (listItem) {
+          this._saveContext("item", this._graph, this._subject, this.RDF_FIRST, this._object);
+          this._subject = this._object, this._predicate = null;
+          return this._getPathEndReader(token, this._readListItem);
+        }
+        return this._getPathEndReader(token, this._getContextEndReader());
+      }
       if (listItem)
         this._emit(this._subject, this.RDF_FIRST, this._object, this._graph);
       if (token === null)
@@ -4178,13 +3054,26 @@
       if (token.type !== "}")
         return this._readPunctuation(token);
       if (this._subject !== null)
-        this._emit(this._subject, this._predicate, this._object, this._graph);
+        this._emitCurrent(this._subject, this._predicate, this._object, this._graph);
+      const formula2 = this._graph, empty = this._emptyFormula;
       this._restoreContext("formula", token);
-      return this._object === null ? this._readPredicate : this._getContextEndReader();
+      if (empty && this._emptyFormulaAsTrue) {
+        if (this._subject === formula2)
+          this._subject = this.N3_TRUE;
+        else if (this._predicate === formula2)
+          this._predicate = this.N3_TRUE;
+        else
+          this._object = this.N3_TRUE;
+      }
+      if (this._object !== null)
+        return this._getPathReader(this._getContextEndReader(), "object");
+      if (this._predicate !== null)
+        return this._getPathReader(this._readObject, "predicate");
+      return this._getPathReader(this._readPredicate, "subject");
     }
     // ### `_readPunctuation` reads punctuation between quads or quad parts
     _readPunctuation(token) {
-      let next, graph = this._graph, startingAnnotation = false;
+      let next, graph = this._graph;
       const subject = this._subject, inversePredicate = this._inversePredicate;
       switch (token.type) {
         // A closing brace ends a graph
@@ -4198,39 +3087,25 @@
         case ".":
           this._subject = null;
           this._tripleTerm = null;
-          next = this._contextStack.length ? this._readSubject : this._readInTopContext;
+          next = this._getStatementReader();
           if (inversePredicate) this._inversePredicate = false;
           break;
         // Semicolon means the subject is shared; predicate and object are different
         case ";":
+          if (inversePredicate) this._inversePredicate = false;
           next = this._readPredicate;
           break;
         // Comma means both the subject and predicate are shared; the object is different
         case ",":
           next = this._readObject;
           break;
-        // ~ is allowed in the annotation syntax
+        // A reifier or annotation block annotates the triple just read
         case "~":
-          next = this._readReifierInAnnotation;
-          startingAnnotation = true;
-          break;
-        // {| means that the current triple is annotated with predicate-object pairs.
         case "{|":
-          this._subject = this._readTripleTerm();
-          this._validAnnotation = false;
-          startingAnnotation = true;
-          next = this._readPredicate;
-          break;
-        // |} means that the current reified triple in annotation syntax is finalized.
+          return this._readAnnotationStart(token);
+        // An annotation block can only be closed from within one
         case "|}":
-          if (!this._annotation)
-            return this._error("Unexpected annotation syntax closing", token);
-          if (!this._validAnnotation)
-            return this._error("Annotation block can not be empty", token);
-          this._subject = null;
-          this._annotation = false;
-          next = this._readPunctuation;
-          break;
+          return this._error("Unexpected annotation syntax closing", token);
         default:
           if (this._supportsQuads && this._graph === null && (graph = this._readEntity(token)) !== void 0) {
             next = this._readQuadPunctuation;
@@ -4238,34 +3113,38 @@
           }
           return this._error(`Expected punctuation to follow "${this._object.id}"`, token);
       }
-      if (subject !== null && (!startingAnnotation || startingAnnotation && !this._annotation)) {
+      if (subject !== null) {
         const predicate = this._predicate, object = this._object;
-        if (!inversePredicate)
-          this._emit(subject, predicate, object, graph);
-        else
-          this._emit(object, predicate, subject, graph);
-      }
-      if (startingAnnotation) {
-        this._annotation = true;
+        this._emit(subject, predicate, object, graph, inversePredicate);
       }
       return next;
     }
     // ### `_readBlankNodePunctuation` reads punctuation in a blank node
     _readBlankNodePunctuation(token) {
-      let next;
+      let next, resetInversePredicate = false;
       switch (token.type) {
         // Semicolon means the subject is shared; predicate and object are different
         case ";":
+          resetInversePredicate = this._inversePredicate;
           next = this._readPredicate;
           break;
         // Comma means both the subject and predicate are shared; the object is different
         case ",":
           next = this._readObject;
           break;
+        // Annotation syntax applies to the quad just read, exactly as it does
+        // outside of a blank node property list
+        case "~":
+        case "{|":
+          return this._readAnnotationStart(token);
+        case "|}":
+          return this._error("Unexpected annotation syntax closing", token);
         default:
           return this._error(`Expected punctuation to follow "${this._object.id}"`, token);
       }
-      this._emit(this._subject, this._predicate, this._object, this._graph);
+      this._emitCurrent(this._subject, this._predicate, this._object, this._graph);
+      if (resetInversePredicate)
+        this._inversePredicate = false;
       return next;
     }
     // ### `_readQuadPunctuation` reads punctuation after a quad
@@ -4286,6 +3165,8 @@
       if (token.type !== "IRI")
         return this._error(`Expected IRI to follow prefix "${this._prefix}:"`, token);
       const prefixNode = this._readEntity(token);
+      if (this._prefixChanges !== null)
+        this._prefixChanges.push(this._prefix, this._prefixes[this._prefix]);
       this._prefixes[this._prefix] = prefixNode.value;
       this._prefixCallback(this._prefix, prefixNode);
       return this._readDeclarationPunctuation;
@@ -4306,7 +3187,7 @@
     _readVersion(token) {
       if (token.type !== "literal")
         return this._error("Expected literal to follow version declaration", token);
-      if (token.end - token.start !== token.value.length + 2)
+      if (token.prefix !== "" || token.tripleQuoted)
         return this._error("Version declarations must use single quotes", token);
       this._versionCallback(token.value);
       if (!this._isValidVersion(token.value))
@@ -4337,11 +3218,11 @@
     _readDeclarationPunctuation(token) {
       if (this._sparqlStyle) {
         this._sparqlStyle = false;
-        return this._readInTopContext(token);
+        return this._getStatementReader().call(this, token);
       }
       if (token.type !== ".")
         return this._error("Expected declaration to end with a dot", token);
-      return this._readInTopContext;
+      return this._getStatementReader();
     }
     // Reads a list of quantified symbols from a @forSome or @forAll statement
     _readQuantifierList(token) {
@@ -4354,9 +3235,11 @@
         default:
           return this._error(`Unexpected ${token.type}`, token);
       }
-      if (!this._explicitQuantifiers)
+      if (!this._explicitQuantifiers) {
+        if (this._quantifiedChanges !== null)
+          this._quantifiedChanges.push(entity.id, this._quantified[entity.id]);
         this._quantified[entity.id] = this._factory[this._quantifier](this._factory.blankNode().value);
-      else {
+      } else {
         if (this._subject === null)
           this._emit(
             this._graph || this.DEFAULTGRAPH,
@@ -4389,9 +3272,18 @@
       }
     }
     // ### `_getPathReader` reads a potential path and then resumes with the given function
-    _getPathReader(afterPath) {
+    _getPathReader(afterPath, position) {
       this._afterPath = afterPath;
+      this._pathPosition = position || (this._predicate === null ? "subject" : "object");
       return this._readPath;
+    }
+    // ### `_getPathEndReader` continues reading after a term that might start a path,
+    // given the pending token that follows the term (or `null` if it was consumed)
+    _getPathEndReader(token, afterPath, position) {
+      if (token !== null && token.type !== "!" && token.type !== "^")
+        return null;
+      const reader = this._getPathReader(afterPath, position);
+      return token === null ? reader : reader.call(this, token);
     }
     // ### `_readPath` reads a potential path
     _readPath(token) {
@@ -4404,13 +3296,16 @@
           return this._readBackwardPath;
         // Not a path; resume reading where we left off
         default:
+          const afterPath = this._afterPath;
           const stack = this._contextStack, parent = stack.length && stack[stack.length - 1];
           if (parent && parent.type === "item") {
             const item = this._subject;
             this._restoreContext("item", token);
             this._emit(this._subject, this.RDF_FIRST, item, this._graph);
           }
-          return this._afterPath(token);
+          this._afterPath = null;
+          this._pathPosition = null;
+          return afterPath.call(this, token);
       }
     }
     // ### `_readForwardPath` reads a '!' path
@@ -4419,8 +3314,10 @@
       const object = this._factory.blankNode();
       if ((predicate = this._readEntity(token)) === void 0)
         return;
-      if (this._predicate === null)
+      if (this._pathPosition === "subject")
         subject = this._subject, this._subject = object;
+      else if (this._pathPosition === "predicate")
+        subject = this._predicate, this._predicate = object;
       else
         subject = this._object, this._object = object;
       this._emit(subject, predicate, object, this._graph);
@@ -4432,8 +3329,10 @@
       let predicate, object;
       if ((predicate = this._readEntity(token)) === void 0)
         return;
-      if (this._predicate === null)
+      if (this._pathPosition === "subject")
         object = this._subject, this._subject = subject;
+      else if (this._pathPosition === "predicate")
+        object = this._predicate, this._predicate = subject;
       else
         object = this._object, this._object = subject;
       this._emit(subject, predicate, object, this._graph);
@@ -4443,13 +3342,20 @@
     _readTripleTermTail(token) {
       if (token.type !== ")>>")
         return this._error(`Expected )>> but got ${token.type}`, token);
-      const quad2 = this._factory.quad(
+      const quad2 = this._createQuad(
         this._subject,
         this._predicate,
         this._object,
-        this._graph || this.DEFAULTGRAPH
+        this._graph,
+        this._inversePredicate
       );
       this._restoreContext("<<(", token);
+      this._tripleTermDepth--;
+      const stack = this._contextStack, parent = stack.length && stack[stack.length - 1];
+      if (parent && parent.type === "list") {
+        this._emit(this._subject, this.RDF_FIRST, quad2, this._graph);
+        return this._getContextEndReader();
+      }
       if (this._subject === null) {
         this._subject = quad2;
         return this._readPredicate;
@@ -4472,6 +3378,7 @@
       this._tripleTerm = null;
       const reifier = this._readTripleTerm();
       this._restoreContext("<<", token);
+      this._tripleTermDepth--;
       const stack = this._contextStack, parent = stack.length && stack[stack.length - 1];
       if (parent && parent.type === "list") {
         this._emit(this._subject, this.RDF_FIRST, reifier, this._graph);
@@ -4493,26 +3400,107 @@
     }
     // ### `_readReifier` reads the triple term identifier after a tilde when in a reifying triple.
     _readReifier(token) {
+      if (token.type === ">>")
+        return this._readReifiedTripleTail(token);
       this._reifier = this._readEntity(token);
       return this._readReifiedTripleTail;
     }
-    // ### `_readReifier` reads the optional triple term identifier after a tilde when in annotation syntax.
-    _readReifierInAnnotation(token) {
-      if (token.type === "IRI" || token.type === "typeIRI" || token.type === "type" || token.type === "prefixed" || token.type === "blank" || token.type === "var") {
-        this._reifier = this._readEntity(token);
-        return this._readPunctuation;
+    // ### `_readAnnotationStart` reads the first reifier or annotation block after an object,
+    // which completes the annotated quad
+    _readAnnotationStart(token) {
+      this._emitCurrent(this._subject, this._predicate, this._object, this._graph);
+      this._tripleTerm = null;
+      return this._readAnnotation(token);
+    }
+    // ### `_readAnnotation` reads what follows an annotated quad:
+    // further reifiers or annotation blocks for that same quad, or punctuation
+    _readAnnotation(token) {
+      switch (token.type) {
+        case "~":
+          return this._readReifierInAnnotation;
+        case "{|":
+          return this._readAnnotationBlockHead(token);
       }
+      this._tripleTerm = null;
+      switch (token.type) {
+        // The subject stays shared with the next predicate-object pair
+        case ";":
+          this._inversePredicate = false;
+          return this._readPredicate;
+        // The subject and predicate stay shared with the next object
+        case ",":
+          return this._readObject;
+        default:
+          this._subject = null;
+          return this._getContextEndReader().call(this, token);
+      }
+    }
+    // ### `_readReifierInAnnotation` reads the optional reifier after a tilde in annotation syntax
+    _readReifierInAnnotation(token) {
+      switch (token.type) {
+        case "IRI":
+        case "typeIRI":
+        case "type":
+        case "prefixed":
+        case "blank":
+        case "var":
+          this._reifier = this._readEntity(token);
+          return this._readAnnotationBlockOrReifier;
+      }
+      this._reifier = this._factory.blankNode();
+      return this._readAnnotationBlockOrReifier(token);
+    }
+    // ### `_readAnnotationBlockOrReifier` reads what follows a reifier:
+    // either an annotation block, which uses the reifier as its subject,
+    // or anything else, in which case the reifier stands alone
+    _readAnnotationBlockOrReifier(token) {
+      if (token.type === "{|")
+        return this._readAnnotationBlockHead(token);
       this._readTripleTerm();
-      this._subject = null;
-      return this._readPunctuation(token);
+      return this._readAnnotation(token);
+    }
+    // ### `_readAnnotationBlockHead` opens an annotation block,
+    // whose predicate-object pairs describe the reifier of the annotated quad
+    _readAnnotationBlockHead(token) {
+      const reifier = this._readTripleTerm();
+      this._saveContext("annotation", this._graph, this._subject, this._predicate, this._object);
+      this._contextStack[this._contextStack.length - 1].tripleTerm = this._tripleTerm;
+      this._subject = reifier;
+      this._predicate = this._object = this._tripleTerm = null;
+      this._inversePredicate = false;
+      this._validAnnotation = false;
+      return this._readPredicate;
+    }
+    // ### `_readAnnotationBlockPunctuation` reads punctuation inside an annotation block
+    _readAnnotationBlockPunctuation(token) {
+      const stack = this._contextStack;
+      if (token.type === "|}") {
+        if (!stack.length || stack[stack.length - 1].type !== "annotation")
+          return this._error("Unexpected annotation syntax closing", token);
+        if (!this._validAnnotation)
+          return this._error("Annotation block can not be empty", token);
+        if (this._subject !== null)
+          this._emitCurrent(this._subject, this._predicate, this._object, this._graph);
+        const { tripleTerm } = stack[stack.length - 1];
+        this._restoreContext("annotation", token);
+        this._tripleTerm = tripleTerm;
+        return this._readAnnotation;
+      }
+      return this._readBlankNodePunctuation(token);
     }
     _readTripleTerm() {
       const stack = this._contextStack, parent = stack.length && stack[stack.length - 1];
       const parentGraph = parent ? parent.graph : void 0;
       const reifier = this._reifier || this._factory.blankNode();
       this._reifier = null;
-      this._tripleTerm = this._tripleTerm || this._factory.quad(this._subject, this._predicate, this._object);
-      this._emit(reifier, this.RDF_REIFIES, this._tripleTerm, parentGraph || this.DEFAULTGRAPH);
+      this._tripleTerm = this._tripleTerm || this._createQuad(
+        this._subject,
+        this._predicate,
+        this._object,
+        null,
+        this._inversePredicate
+      );
+      this._emit(reifier, this.RDF_REIFIES, this._tripleTerm, parentGraph || this._graph || this.DEFAULTGRAPH);
       return reifier;
     }
     // ### `_getContextEndReader` gets the next reader function at the end of a context
@@ -4531,7 +3519,25 @@
           return this._readTripleTermTail;
         case "<<":
           return this._readReifiedTripleTailOrReifier;
+        case "annotation":
+          return this._readAnnotationBlockPunctuation;
       }
+    }
+    // ### `_createQuad` creates a quad
+    _createQuad(subject, predicate, object, graph) {
+      return this._factory.quad(subject, predicate, object, graph || this.DEFAULTGRAPH);
+    }
+    // ### `_createQuadInDirection` creates a quad in the active predicate direction
+    _createQuadInDirection(subject, predicate, object, graph, inversePredicate) {
+      return inversePredicate ? this._factory.quad(object, predicate, subject, graph || this.DEFAULTGRAPH) : this._factory.quad(subject, predicate, object, graph || this.DEFAULTGRAPH);
+    }
+    // ### `_emitInDirection` sends a quad in the active predicate direction
+    _emitInDirection(subject, predicate, object, graph, inversePredicate) {
+      this._callback(null, this._createQuad(subject, predicate, object, graph, inversePredicate));
+    }
+    // ### `_emitCurrentInDirection` sends a quad in the current predicate direction
+    _emitCurrentInDirection(subject, predicate, object, graph) {
+      this._callback(null, this._createQuad(subject, predicate, object, graph, this._inversePredicate));
     }
     // ### `_emit` sends a quad through the callback
     _emit(subject, predicate, object, graph) {
@@ -4539,7 +3545,10 @@
     }
     // ### `_error` emits an error message through the callback
     _error(message, token) {
-      const err = new Error(`${message} on line ${token.line}.`);
+      const suffix = ` on line ${token.line}.`;
+      if (message.length + suffix.length > 200)
+        message = `${message.slice(0, 199 - suffix.length)}\u2026`;
+      const err = new Error(`${message}${suffix}`);
       err.context = {
         token,
         line: token.line,
@@ -4562,19 +3571,25 @@
         case "#":
           return this._base + iri;
         // Resolve relative query string IRIs by replacing the query string
-        case "?":
-          return this._base.replace(/(?:\?.*)?$/, iri);
+        case "?": {
+          const queryPos = this._base.indexOf("?");
+          return (queryPos < 0 ? this._base : this._base.substr(0, queryPos)) + iri;
+        }
         // Resolve root-relative IRIs at the root of the base IRI
         case "/":
-          return (iri[1] === "/" ? this._baseScheme : this._baseRoot) + this._removeDotSegments(iri);
+          if (iri[1] !== "/")
+            return this._baseRoot + this._removeDotSegments(iri);
+          return this._baseScheme ? this._removeDotSegments(this._baseScheme + iri) : this._removeDotSegments(`:${iri}`).substr(1);
         // Resolve all other IRIs at the base IRI's path
         default:
-          return /^[^/:]*:/.test(iri) ? null : this._removeDotSegments(this._basePath + iri);
+          if (/^[^/:]*:/.test(iri))
+            return null;
+          return this._basePathHasDotSegments || pathDotSegments.test(iri) ? this._removeDotSegments(this._basePath + iri) : this._basePath + iri;
       }
     }
     // ### `_removeDotSegments` resolves './' and '../' path segments in an IRI as per RFC3986
     _removeDotSegments(iri) {
-      if (!/(^|\/)\.\.?($|[/#?])/.test(iri))
+      if (!dotSegments.test(iri))
         return iri;
       const length = iri.length;
       let result = "", i = -1, pathStart = -1, segmentStart = 0, next = "/";
@@ -4584,7 +3599,7 @@
           case ":":
             if (pathStart < 0) {
               if (iri[++i] === "/" && iri[++i] === "/")
-                while ((pathStart = i + 1) < length && iri[pathStart] !== "/")
+                while ((pathStart = i + 1) < length && iri[pathStart] !== "/" && iri[pathStart] !== "?" && iri[pathStart] !== "#")
                   i = pathStart;
             }
             break;
@@ -4629,60 +3644,106 @@
     // ## Public methods
     // ### `parse` parses the N3 input and emits each parsed quad through the onQuad callback.
     parse(input, quadCallback, prefixCallback, versionCallback) {
-      let onQuad, onPrefix, onComment, onVersion;
-      if (quadCallback && (quadCallback.onQuad || quadCallback.onPrefix || quadCallback.onComment || quadCallback.onVersion)) {
+      let onQuad, onPrefix, onComment, onVersion, onDirective, onToken, onTokenEnd;
+      if (quadCallback && (quadCallback.onQuad || quadCallback.onPrefix || quadCallback.onComment || quadCallback.onVersion || quadCallback.onDirective || quadCallback.onToken || quadCallback.onTokenEnd)) {
         onQuad = quadCallback.onQuad;
         onPrefix = quadCallback.onPrefix;
         onComment = quadCallback.onComment;
         onVersion = quadCallback.onVersion;
+        onDirective = quadCallback.onDirective;
+        onToken = quadCallback.onToken;
+        onTokenEnd = quadCallback.onTokenEnd;
       } else {
         onQuad = quadCallback;
         onPrefix = prefixCallback;
         onVersion = versionCallback;
       }
       this._readCallback = this._readBeforeTopContext;
+      this._contextStack = [];
+      this._graph = this._subject = this._predicate = this._object = null;
+      this._tripleTerm = this._reifier = null;
       this._sparqlStyle = false;
       this._prefixes = /* @__PURE__ */ Object.create(null);
       this._prefixes._ = this._blankNodePrefix ? this._blankNodePrefix.substr(2) : `b${blankNodePrefix++}_`;
+      if (this._n3Mode && this._implicitEmptyPrefix && this._base)
+        this._prefixes[""] = this._resolveIRI("#");
       this._prefixCallback = onPrefix || noop;
       this._versionCallback = onVersion || noop;
+      this._directiveCallback = onDirective || noop;
       this._inversePredicate = false;
+      this._expectOf = false;
       this._quantified = /* @__PURE__ */ Object.create(null);
+      this._prefixChanges = null;
+      this._quantifiedChanges = null;
+      this._emptyFormula = false;
+      this._tripleTermDepth = 0;
+      const readGrammarToken = (token) => {
+        return this._readCallback = this._readCallback(token);
+      };
+      let readToken = readGrammarToken;
+      if (onComment || this._lexer.comments) {
+        this._lexer.comments = true;
+        readToken = (token) => {
+          if (token.type !== "comment")
+            return readGrammarToken(token);
+          if (onComment) onComment(token.value);
+          return this._readCallback;
+        };
+      }
+      if (onToken || onTokenEnd) {
+        const consumeToken = readToken;
+        readToken = (token) => {
+          try {
+            try {
+              if (onToken) onToken(token);
+              return consumeToken(token);
+            } finally {
+              if (onTokenEnd) onTokenEnd(token);
+            }
+          } catch (error) {
+            this._readCallback = null;
+            throw error;
+          }
+        };
+      }
       if (!onQuad) {
         const quads = [];
         let error;
         this._callback = (e, t) => {
           e ? error = e : t && quads.push(t);
         };
-        this._lexer.tokenize(input).every((token) => {
-          return this._readCallback = this._readCallback(token);
-        });
+        const lexer = this._lexer;
+        if (!onPrefix && !onVersion && !onDirective && !onComment && !onToken && !onTokenEnd && lexer.tokenize === N3Lexer.prototype.tokenize && typeof lexer._tokenizeString === "function") {
+          const base = [this._base, this._basePath, this._baseRoot, this._baseScheme];
+          lexer._tokenizeString(input, (e, token) => {
+            if (e) {
+              [this._base, this._basePath, this._baseRoot, this._baseScheme] = base;
+              this._callback(e), this._callback = noop;
+            } else if (this._readCallback) readToken(token);
+          });
+        } else
+          lexer.tokenize(input).every(readToken);
         if (error) throw error;
         return quads;
       }
-      let processNextToken = (error, token) => {
+      const processNextToken = (error, token) => {
         if (error !== null)
           this._callback(error), this._callback = noop;
         else if (this._readCallback)
-          this._readCallback = this._readCallback(token);
+          readToken(token);
       };
-      if (onComment) {
-        this._lexer.comments = true;
-        processNextToken = (error, token) => {
-          if (error !== null)
-            this._callback(error), this._callback = noop;
-          else if (this._readCallback) {
-            if (token.type === "comment")
-              onComment(token.value);
-            else
-              this._readCallback = this._readCallback(token);
-          }
-        };
-      }
       this._callback = onQuad;
       this._lexer.tokenize(input, processNextToken);
     }
   };
+  function undoChanges(map, changes) {
+    for (let i = changes.length - 2; i >= 0; i -= 2) {
+      if (changes[i + 1] === void 0)
+        delete map[changes[i]];
+      else
+        map[changes[i]] = changes[i + 1];
+    }
+  }
   function noop() {
   }
   function initDataFactory(parser, factory) {
@@ -4694,6 +3755,7 @@
     parser.RDF_REIFIES = factory.namedNode(IRIs_default.rdf.reifies);
     parser.N3_FORALL = factory.namedNode(IRIs_default.r.forAll);
     parser.N3_FORSOME = factory.namedNode(IRIs_default.r.forSome);
+    parser.N3_TRUE = factory.literal("true", factory.namedNode(IRIs_default.xsd.boolean));
     parser.ABBREVIATIONS = {
       "a": factory.namedNode(IRIs_default.rdf.type),
       "=": factory.namedNode(IRIs_default.owl.sameAs),
@@ -4716,12 +3778,12 @@
 
   // ../../node_modules/n3/src/Util.js
   function escapeRegex(regex) {
-    return regex.replace(/[\]\/\(\)\*\+\?\.\\\$]/g, "\\$&");
+    return regex.replace(/[.*+?^${}()|[\]\\/-]/g, "\\$&");
   }
 
   // ../../node_modules/n3/src/BaseIRI.js
   var BASE_UNSUPPORTED = /^:?[^:?#]*(?:[?#]|$)|^file:|^[^:]*:\/*[^?#]+?\/(?:\.\.?(?:\/|$)|\/)/i;
-  var SUFFIX_SUPPORTED = /^(?:(?:[^/?#]{3,}|\.?[^/?#.]\.?)(?:\/[^/?#]{3,}|\.?[^/?#.]\.?)*\/?)?(?:[?#]|$)/;
+  var SUFFIX_SUPPORTED = /^(?:(?!\.\.?(?:[/?#]|$))[^/?#]+(?:\/[^/?#]{3,})*\/?)?(?:[?#]|$)/;
   var CURRENT = "./";
   var PARENT = "../";
   var QUERY = "?";
@@ -4783,7 +3845,7 @@
         const suffix = iri.substring(length);
         if (parentPath !== QUERY && !SUFFIX_SUPPORTED.test(suffix))
           return iri;
-        if (parentPath === CURRENT && /^[^?#]/.test(suffix))
+        if (parentPath === CURRENT && /^[^?#]/.test(suffix) && (suffix.indexOf(":") < 0 || !/^[^/?#]*:/.test(suffix)))
           return suffix;
         return parentPath + suffix;
       }
@@ -4794,8 +3856,11 @@
   // ../../node_modules/n3/src/N3Writer.js
   var DEFAULTGRAPH2 = N3DataFactory_default.defaultGraph();
   var { rdf: rdf2, xsd: xsd3 } = IRIs_default;
+  var { hasOwnProperty } = Object.prototype;
   var escape = /["\\\t\n\r\b\f\u0000-\u0019\ud800-\udbff]/;
   var escapeAll = /["\\\t\n\r\b\f\u0000-\u0019]|[\ud800-\udbff][\udc00-\udfff]/g;
+  var canonicalEscape = /[^ !#-\[\]-~\u0080-\uFFFD]/;
+  var canonicalEscapeAll = /[^ !#-\[\]-~\u0080-\uFFFD]/g;
   var escapedCharacters = {
     "\\": "\\\\",
     '"': '\\"',
@@ -4805,6 +3870,11 @@
     "\b": "\\b",
     "\f": "\\f"
   };
+  var invalidVersionLabel = /["\\\u0000-\u001f\u007f]|[\ud800-\udbff](?![\udc00-\udfff])|(?:^|[^\ud800-\udbff])[\udc00-\udfff]/;
+  var localNameStart = "A-Za-z\\u00C0-\\u00D6\\u00D8-\\u00F6\\u00F8-\\u02FF\\u0370-\\u037D\\u037F-\\u1FFF\\u200C\\u200D\\u2070-\\u218F\\u2C00-\\u2FEF\\u3001-\\uD7FF\\uF900-\\uFDCF\\uFDF0-\\uFFFD_:0-9";
+  var localNameChar = `${localNameStart}\\-\\u00B7\\u0300-\\u036F\\u203F\\u2040`;
+  var percent = "%[0-9A-Fa-f]{2}";
+  var localName = new RegExp(`^(?:(?:[${localNameStart}]|${percent})(?:(?:[${localNameChar}.]|${percent})*(?:[${localNameChar}]|${percent}))?)?$`);
   var SerializedTerm = class extends Term {
     // Pretty-printed nodes are not equal to any other node
     // (e.g., [] does not equal [])
@@ -4815,6 +3885,7 @@
   var N3Writer = class {
     constructor(outputStream, options) {
       this._prefixRegex = /$0^/;
+      this._hasPrefixes = false;
       if (outputStream && typeof outputStream.write !== "function")
         options = outputStream, outputStream = null;
       options = options || {};
@@ -4835,18 +3906,33 @@
         this._outputStream = outputStream;
         this._endStream = options.end === void 0 ? true : !!options.end;
       }
+      if (options.version && invalidVersionLabel.test(options.version))
+        throw new Error(`Invalid version label: ${JSON.stringify(options.version)}`);
       this._subject = null;
       if (!/triple|quad/i.test(options.format)) {
         this._lineMode = false;
+        this._escape = escape, this._escapeAll = escapeAll, this._characterReplacer = characterReplacer;
         this._graph = DEFAULTGRAPH2;
+        if (options.version)
+          this._write(`@version "${options.version}".
+`);
         this._prefixIRIs = /* @__PURE__ */ Object.create(null);
-        options.prefixes && this.addPrefixes(options.prefixes);
+        this._prefixPatterns = /* @__PURE__ */ Object.create(null);
         if (options.baseIRI) {
           this._baseIri = new BaseIRI(options.baseIRI);
+          if (options.writeBase)
+            this._write(`@base <${options.baseIRI}>.
+`);
         }
+        options.prefixes && this.addPrefixes(options.prefixes);
       } else {
         this._lineMode = true;
         this._writeQuad = this._writeQuadLine;
+        this._escape = canonicalEscape, this._escapeAll = canonicalEscapeAll;
+        this._characterReplacer = canonicalCharacterReplacer;
+        if (options.version)
+          this._write(`VERSION "${options.version}"
+`);
       }
     }
     // ## Private methods
@@ -4858,17 +3944,25 @@
     _write(string, callback) {
       this._outputStream.write(string, "utf8", callback);
     }
+    // ### `_endStatement` finishes a pending statement and closes an open graph block
+    _endStatement() {
+      if (this._subject !== null) {
+        this._write(this._inDefaultGraph ? ".\n" : "\n}\n");
+        this._subject = null;
+        this._graph = DEFAULTGRAPH2;
+      }
+    }
     // ### `_writeQuad` writes the quad to the output stream
     _writeQuad(subject, predicate, object, graph, done) {
       try {
-        if (!graph.equals(this._graph)) {
+        if (graph !== this._graph && (!graph.equals(this._graph) || graph.termType !== this._graph.termType)) {
           this._write((this._subject === null ? "" : this._inDefaultGraph ? ".\n" : "\n}\n") + (DEFAULTGRAPH2.equals(graph) ? "" : `${this._encodeIriOrBlank(graph)} {
 `));
           this._graph = graph;
           this._subject = null;
         }
-        if (subject.equals(this._subject)) {
-          if (predicate.equals(this._predicate))
+        if (subject === this._subject || subject.equals(this._subject)) {
+          if (predicate === this._predicate || predicate.equals(this._predicate))
             this._write(`, ${this._encodeObject(object)}`, done);
           else
             this._write(`;
@@ -4886,7 +3980,7 @@
     }
     // ### `quadToString` serializes a quad as a string
     quadToString(subject, predicate, object, graph) {
-      return `${this._encodeSubject(subject)} ${this._encodeIriOrBlank(predicate)} ${this._encodeObject(object)}${graph && graph.value ? ` ${this._encodeIriOrBlank(graph)} .
+      return `${this._encodeSubject(subject)} ${predicate.termType === "Literal" ? this._encodeLiteral(predicate) : this._encodeIriOrBlank(predicate)} ${this._encodeObject(object)}${graph && !isDefaultGraph(graph) ? ` ${this._encodeIriOrBlank(graph)} .
 ` : " .\n"}`;
     }
     // ### `quadsToString` serializes an array of quads as a string
@@ -4898,32 +3992,49 @@
     }
     // ### `_encodeSubject` represents a subject
     _encodeSubject(entity) {
-      return entity.termType === "Quad" ? this._encodeQuad(entity) : this._encodeIriOrBlank(entity);
+      switch (entity.termType) {
+        case "Quad":
+          return this._encodeQuad(entity);
+        // Literal subjects are only valid in N3
+        case "Literal":
+          return this._encodeLiteral(entity);
+        default:
+          return this._encodeIriOrBlank(entity);
+      }
     }
     // ### `_encodeIriOrBlank` represents an IRI or blank node
     _encodeIriOrBlank(entity) {
       if (entity.termType !== "NamedNode") {
-        if (this._lists && entity.value in this._lists)
+        if (this._lists && hasOwnProperty.call(this._lists, entity.value))
           entity = this.list(this._lists[entity.value]);
-        return "id" in entity ? entity.id : `_:${entity.value}`;
+        if (entity instanceof Term)
+          return entity.id;
+        return entity.termType === "Variable" ? `?${entity.value}` : `_:${entity.value}`;
       }
       let iri = entity.value;
       if (this._baseIri) {
         iri = this._baseIri.toRelative(iri);
       }
-      if (escape.test(iri))
-        iri = iri.replace(escapeAll, characterReplacer);
-      const prefixMatch = this._prefixRegex.exec(iri);
-      return !prefixMatch ? `<${iri}>` : !prefixMatch[1] ? iri : this._prefixIRIs[prefixMatch[1]] + prefixMatch[2];
+      if (this._escape.test(iri))
+        iri = iri.replace(this._escapeAll, this._characterReplacer);
+      const prefixMatch = this._hasPrefixes ? (this._prefixRegex || this._createPrefixRegex()).exec(iri) : null;
+      if (!prefixMatch)
+        return `<${iri}>`;
+      if (prefixMatch[1])
+        return this._prefixIRIs[prefixMatch[1]] + prefixMatch[2];
+      return localName.test(iri.slice(prefixMatch[0].length)) ? iri : `<${iri}>`;
     }
     // ### `_encodeLiteral` represents a literal
     _encodeLiteral(literal3) {
       let value = literal3.value;
-      if (escape.test(value))
-        value = value.replace(escapeAll, characterReplacer);
-      const direction = literal3.direction ? `--${literal3.direction}` : "";
-      if (literal3.language)
-        return `"${value}"@${literal3.language}${direction}`;
+      if (this._escape.test(value))
+        value = value.replace(this._escapeAll, this._characterReplacer);
+      const language = literal3.language;
+      if (language) {
+        const literalDirection = literal3.direction;
+        const direction = literalDirection ? `--${literalDirection}` : "";
+        return `"${value}"@${language}${direction}`;
+      }
       if (this._lineMode) {
         if (literal3.datatype.value === xsd3.string)
           return `"${value}"`;
@@ -4953,7 +4064,15 @@
     }
     // ### `_encodePredicate` represents a predicate
     _encodePredicate(predicate) {
-      return predicate.value === rdf2.type ? "a" : this._encodeIriOrBlank(predicate);
+      switch (predicate.termType) {
+        case "NamedNode":
+          return predicate.value === rdf2.type ? "a" : this._encodeIriOrBlank(predicate);
+        // Literal predicates are only valid in N3
+        case "Literal":
+          return this._encodeLiteral(predicate);
+        default:
+          return this._encodeIriOrBlank(predicate);
+      }
     }
     // ### `_encodeObject` represents an object
     _encodeObject(object) {
@@ -4968,7 +4087,8 @@
     }
     // ### `_encodeQuad` encodes an RDF-star quad
     _encodeQuad({ subject, predicate, object, graph }) {
-      return `<<(${this._encodeSubject(subject)} ${this._encodePredicate(predicate)} ${this._encodeObject(object)}${isDefaultGraph(graph) ? "" : ` ${this._encodeIriOrBlank(graph)}`})>>`;
+      const space = this._lineMode ? " " : "";
+      return `<<(${space}${this._encodeSubject(subject)} ${this._encodePredicate(predicate)} ${this._encodeObject(object)}${isDefaultGraph(graph) ? "" : ` ${this._encodeIriOrBlank(graph)}`}${space})>>`;
     }
     // ### `_blockedWrite` replaces `_write` after the writer has been closed
     _blockedWrite() {
@@ -5004,24 +4124,27 @@
         if (typeof iri !== "string")
           iri = iri.value;
         hasPrefixes = true;
-        if (this._subject !== null) {
-          this._write(this._inDefaultGraph ? ".\n" : "\n}\n");
-          this._subject = null, this._graph = "";
-        }
+        this._endStatement();
         this._prefixIRIs[iri] = prefix += ":";
+        this._prefixPatterns[iri] = [escapeRegex(iri), escapeRegex(prefix)];
         this._write(`@prefix ${prefix} <${iri}>.
 `);
       }
       if (hasPrefixes) {
-        let IRIlist = "", prefixList = "";
-        for (const prefixIRI in this._prefixIRIs) {
-          IRIlist += IRIlist ? `|${prefixIRI}` : prefixIRI;
-          prefixList += (prefixList ? "|" : "") + this._prefixIRIs[prefixIRI];
-        }
-        IRIlist = escapeRegex(IRIlist, /[\]\/\(\)\*\+\?\.\\\$]/g, "\\$&");
-        this._prefixRegex = new RegExp(`^(?:${prefixList})[^/]*$|^(${IRIlist})([_a-zA-Z0-9][\\-_a-zA-Z0-9]*)$`);
+        this._hasPrefixes = true;
+        this._prefixRegex = null;
       }
       this._write(hasPrefixes ? "\n" : "", done);
+    }
+    // ### `_createPrefixRegex` creates the matcher for the current prefixes
+    _createPrefixRegex() {
+      let IRIlist = "", prefixList = "";
+      for (const prefixIRI in this._prefixPatterns) {
+        const [IRIpattern, prefixPattern2] = this._prefixPatterns[prefixIRI];
+        IRIlist += IRIlist ? `|${IRIpattern}` : IRIpattern;
+        prefixList += prefixList ? `|${prefixPattern2}` : prefixPattern2;
+      }
+      return this._prefixRegex = new RegExp(`^(${IRIlist})([_a-zA-Z0-9](?:\\.?[\\-_a-zA-Z0-9])*)$|^(?:${prefixList})`);
     }
     // ### `blank` creates a blank node with the given content
     blank(predicate, object) {
@@ -5066,10 +4189,7 @@
     }
     // ### `end` signals the end of the output stream
     end(done) {
-      if (this._subject !== null) {
-        this._write(this._inDefaultGraph ? ".\n" : "\n}\n");
-        this._subject = null;
-      }
+      this._endStatement();
       this._write = this._blockedWrite;
       let singleDone = done && ((error, result) => {
         singleDone = null, done(error, result);
@@ -5096,17 +4216,21 @@
     }
     return result;
   }
+  function canonicalCharacterReplacer(character) {
+    let result = escapedCharacters[character];
+    if (result === void 0) {
+      result = character.charCodeAt(0).toString(16).toUpperCase();
+      result = "\\u0000".substr(0, 6 - result.length) + result;
+    }
+    return result;
+  }
 
   // ../oldm-n3/src/oldm-n3.mjs
   var solidNamespace = "http://www.w3.org/ns/solid/terms#";
   var rdfNamespace = "http://www.w3.org/1999/02/22-rdf-syntax-ns#";
   var n3Parser = (input, uri, type) => {
-    const parser = new N3Parser({
-      baseIRI: uri,
-      blankNodePrefix: "",
-      format: type
-    });
-    let prefixes2 = /* @__PURE__ */ Object.create(null);
+    const parser = new N3Parser({ baseIRI: uri, format: type });
+    const prefixes2 = /* @__PURE__ */ Object.create(null);
     const quads = parser.parse(input, null, (prefix, url) => {
       prefixes2[prefix] = url.id;
     });
@@ -5114,14 +4238,25 @@
   };
   var ResourceWriter = class extends N3Writer {
     constructor(source, options) {
-      super(options);
+      super({ ...options, prefixes: {} });
+      this.usedPrefixes = /* @__PURE__ */ new Set();
+      this.relative = options.relative ?? true;
       this.source = source;
       this.entries = Object.entries(options.prefixes);
     }
     _encodeIriOrBlank(term) {
       if (term.termType != "NamedNode" || this._lineMode) return super._encodeIriOrBlank(term);
       const iri = absoluteIRI(term.value);
-      return turtlePrefixedIRI(iri, this.entries) ?? `<${this.source.relativeURI(iri)}>`;
+      const prefixed = turtlePrefixedIRI(iri, this.entries);
+      if (prefixed !== null) {
+        this.usedPrefixes.add(prefixed.slice(0, prefixed.indexOf(":")));
+        return prefixed;
+      }
+      return `<${this.relative ? this.source.relativeURI(iri) : iri}>`;
+    }
+    declarations() {
+      return this.entries.filter(([prefix]) => this.usedPrefixes.has(prefix)).map(([prefix, iri]) => `@prefix ${prefix}: <${iri}> .
+`).join("");
     }
   };
   var n3Writer = (source) => {
@@ -5137,13 +4272,13 @@
         if (!classNames) {
           return predicates;
         }
-        if (!Array.isArray(classNames)) {
+        if (!Array.isArray(classNames) || classNames instanceof Collection) {
           classNames = [classNames];
         }
         for (const name of classNames) {
           predicates.push({
             predicate: namedNode2(rdfType),
-            object: namedNode2(source.fullURI(name))
+            object: typeof name == "string" || name?.id ? namedNode2(source.fullURI(name)) : getObject(name)
           });
         }
         return predicates;
@@ -5178,19 +4313,7 @@
           let pred = {
             predicate: namedNode2(fullPred)
           };
-          if (object2 instanceof Collection) {
-            pred.object = getCollection(object2);
-          } else if (Array.isArray(object2)) {
-            pred.object = getArray(object2);
-          } else if (object2 instanceof NamedNode) {
-            pred.object = namedNode2(object2.id);
-          } else if (object2 instanceof BlankNode) {
-            pred.object = getBlankNode(object2);
-          } else if (isLiteral2(object2)) {
-            pred.object = getLiteral(object2);
-          } else {
-            console.log("oldm-ns: encountered unknown object", object2, predicate);
-          }
+          pred.object = Array.isArray(object2) && !(object2 instanceof Collection) ? object2.map(getObject) : getObject(object2);
           preds.push(pred);
         });
         return preds;
@@ -5239,28 +4362,31 @@
         }
         return blankNodes.get(object);
       };
-      const getArray = (object) => {
-        let list = [];
-        for (const o of object) {
-          if (isLiteral2(o)) {
-            list.push(getLiteral(o));
-          } else if (o instanceof NamedNode) {
-            list.push(namedNode2(o.id));
-          } else if (o instanceof BlankNode) {
-            list.push(getBlankNode(o));
-          } else if (o instanceof Collection) {
-            list.push(getCollection(o));
-          }
+      const getObject = (value) => {
+        if (value instanceof NamedNode) {
+          return namedNode2(value.id);
         }
-        return list;
+        if (value instanceof BlankNode) {
+          return getBlankNode(value);
+        }
+        if (value instanceof Collection) {
+          return getCollection(value);
+        }
+        if (isLiteral2(value)) {
+          return getLiteral(value);
+        }
+        throw new TypeError("oldm-n3: Cannot write an unsupported RDF object");
       };
       Object.entries(source.subjects).forEach(([id, subject]) => {
         writeProperties(namedNode2(id), subject);
       });
+      for (const root of source.anonymousSubjects ?? []) {
+        getBlankNode(root);
+      }
       writer.end((error, result) => {
-        if (result) {
+        if (!error) {
           resolve(writer._lineMode ? result : `@base <${absoluteIRI(source.baseURI)}> .
-` + result);
+` + writer.declarations() + result);
         } else {
           reject(error);
         }
@@ -5539,17 +4665,12 @@
       prefixes2.rdf ??= rdfNamespace;
     }
     prefixes2.solid = solidNamespace;
-    const writer = new N3Writer({
+    const writer = new ResourceWriter(source, {
       format: "text/turtle",
-      prefixes: prefixes2
+      prefixes: prefixes2,
+      relative: false
     });
-    const lines = [];
-    for (const [prefix, iri] of Object.entries(prefixes2)) {
-      lines.push(`@prefix ${prefix}: <${iri}> .`);
-    }
-    if (lines.length) {
-      lines.push("");
-    }
+    writer.usedPrefixes.add("solid");
     const predicates = [];
     if (where.length) {
       predicates.push(`solid:where ${formula(writer, where)}`);
@@ -5564,8 +4685,9 @@
     if (predicates.length) {
       patch += ";\n	" + predicates.join(";\n	");
     }
-    lines.push(`${patch} .`);
-    return lines.join("\n") + "\n";
+    return writer.declarations() + `
+${patch} .
+`;
   }
   function quadsUseNamespace(quads, namespace) {
     return quads.some(
@@ -5611,9 +4733,7 @@
   // src/oldmmw.mjs
   function oldmmw(options) {
     options = Object.assign({
-      contentType: "text/turtle",
-      parser: src_default.n3Parser,
-      writer: src_default.n3Writer
+      contentType: "text/turtle"
     }, options);
     const context = options.context ?? src_default.context(options);
     async function oldmmw2(req, next) {
@@ -5654,7 +4774,7 @@
         return await context.writer(req.data);
       } catch (error) {
         let message = "oldmmw: could not write request data as " + req.headers.get("Content-Type") + " for " + req.url;
-        if (context.writer === src_default.n3Writer) {
+        if (context.writer === src_default.context().writer) {
           message += "; the default writer expects an OLDM Graph";
         }
         throw linkedDataError(message, error, req);
@@ -5712,17 +4832,4 @@
   }
   var browser_default = index_default;
 })();
-/*! Bundled license information:
-
-ieee754/index.js:
-  (*! ieee754. BSD-3-Clause License. Feross Aboukhadijeh <https://feross.org/opensource> *)
-
-buffer/index.js:
-  (*!
-   * The buffer module from node.js, for the browser.
-   *
-   * @author   Feross Aboukhadijeh <https://feross.org>
-   * @license  MIT
-   *)
-*/
 //# sourceMappingURL=browser.js.map

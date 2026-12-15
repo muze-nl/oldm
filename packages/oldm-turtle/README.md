@@ -42,6 +42,11 @@ Known limits in this experimental version:
 
 ## Full document writes
 
+The parser preserves repeated source labels. Every anonymous property list,
+empty blank node and list cell gets a fresh identifier, including when a
+matching label occurs later in the input. Full writes also keep independent
+blank subjects and cycles that no named subject points to.
+
 Shared and cyclic blank-node values retain their identity on full document
 writes. The writer uses labeled statements for repeated references, including
 shared collection heads, and keeps inline syntax for unshared values. Writing

@@ -625,6 +625,40 @@ export class Context {
 	}
 }
 
+// Keep independent blank subjects as statements in their own right.
+// Determine ownership before edits, so removing a value from a named
+// subject never brings its old anonymous description back on write.
+function independentSubjects(quads)
+{
+	const outgoing = new Map()
+	const pending = []
+	for (const {subject, object} of quads) {
+		if (subject.termType == 'BlankNode') {
+			if (!outgoing.has(subject.id)) {
+				outgoing.set(subject.id, [])
+			}
+			if (object.termType == 'BlankNode') {
+				outgoing.get(subject.id).push(object.id)
+			}
+		} else if (object.termType == 'BlankNode') {
+			pending.push(object.id)
+		}
+	}
+
+	// Remove everything reachable from named subjects, including cycles.
+	while (pending.length) {
+		const id = pending.pop()
+		const children = outgoing.get(id)
+		if (children) {
+			outgoing.delete(id)
+			for (const child of children) {
+				pending.push(child)
+			}
+		}
+	}
+	return new Set(outgoing.keys())
+}
+
 export class Graph
 {
 	#blankNodes = Object.create(null)
@@ -638,11 +672,13 @@ export class Graph
 		this.context  = context
 		this.originalSource = originalSource
 		this.subjects = Object.create(null)
-		this.#readCollections(quads)
+		const independent = independentSubjects(quads)
+		this.#readCollections(quads, independent)
 		for (let quad of quads) {
 			let subject
 			if (quad.subject.termType=='BlankNode') {
-				if (quad.predicate.id == rdfFirst || quad.predicate.id == rdfRest) {
+				if (!independent.has(quad.subject.id)
+					&& (quad.predicate.id == rdfFirst || quad.predicate.id == rdfRest)) {
 					continue
 				}
 				subject = this.addBlankNode(quad.subject.id)
@@ -651,6 +687,15 @@ export class Graph
 			}
 			subject.addPredicate(quad.predicate.id, quad.object)
 		}
+		// Only the full graph carries these subjects. A projection of selected
+		// named subjects must not accidentally include unrelated statements.
+		const subjects = this.subjects
+		const anonymous = Array.from(independent, id => this.#blankNodes[id])
+		Object.defineProperty(this, 'anonymousSubjects', {
+			get() {
+				return this.subjects === subjects ? anonymous : []
+			}
+		})
 		if (this.subjects[url]) {
 			this.primary = this.subjects[url]
 		} else {
@@ -663,12 +708,14 @@ export class Graph
 		})
 	}
 
-	#readCollections(quads)
+	#readCollections(quads, independent)
 	{
 		const first = new Map()
 		const rest = new Map()
 		for (const quad of quads) {
-			if (quad.subject.termType != 'BlankNode') {
+			// Independent lists retain their actual first/rest statements,
+			// even when the head itself is the subject of other triples.
+			if (quad.subject.termType != 'BlankNode' || independent.has(quad.subject.id)) {
 				continue
 			}
 			if (quad.predicate.id == rdfFirst) {

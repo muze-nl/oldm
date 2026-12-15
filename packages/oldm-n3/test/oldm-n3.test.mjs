@@ -17,6 +17,18 @@ function parse(turtle, options = {}) {
 	return createContext(options).parse(turtle, url, 'text/turtle')
 }
 
+tap.test('a source label can match the spelling of a generated N3 identifier', t => {
+	const source = parse(`
+		<#me> <urn:both> _:n3-0, [ <urn:name> "inline" ] ; <urn:again> _:n3-0 .
+		_:n3-0 <urn:name> "labelled" .
+	`)
+	const [labelled, inline] = source.primary['urn:both']
+	t.not(labelled, inline)
+	t.equal(source.primary['urn:again'], labelled)
+	t.equal(String(inline['urn:name']), 'inline')
+	t.end()
+})
+
 tap.test('n3Parser parses Turtle into OLDM public object shape', t => {
 	const source = parse(`
 @prefix : <#>.
@@ -441,4 +453,31 @@ tap.test('profile email types round-trip as distinct RDF terms', async t => {
 		['literal', '12', '', 'urn:code']
 	])
 	t.notMatch(await source.patch(), /solid:(inserts|deletes)/)
+})
+
+tap.test('full writes retain disconnected blank nodes without reviving removed values', async t => {
+	const source = parse(`
+		<#me> <urn:remove> [ <urn:name> "old" ] .
+		[] <urn:tag> "preserved"@en .
+		_:loop <urn:next> _:loop .
+	`)
+	source.delete(url, 'urn:remove')
+	const output = await source.write()
+	const graph = n3Parser(output, url, 'text/turtle').quads
+	const loop = graph.find(q => q.predicate.id == 'urn:next')
+	t.equal(loop?.subject.termType, 'BlankNode')
+	t.equal(loop?.subject.id, loop?.object.id)
+	t.equal(graph.find(q => q.predicate.id == 'urn:tag')?.object.language, 'en')
+	t.notMatch(output, 'old')
+	t.equal(graph.length, 2)
+})
+
+tap.test('a disconnected list can point back to its own owner', async t => {
+	const source = parse('_:node <urn:list> (_:node) .')
+	const graph = n3Parser(await source.write(), url, 'text/turtle').quads
+	const edge = graph.find(q => q.predicate.id == 'urn:list')
+	const first = graph.find(q => q.predicate.id.endsWith('#first'))
+	t.equal(graph.length, 3)
+	t.equal(first?.subject.id, edge?.object.id)
+	t.equal(first?.object.id, edge?.subject.id)
 })

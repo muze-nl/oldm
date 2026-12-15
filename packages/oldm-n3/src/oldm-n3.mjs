@@ -6,16 +6,14 @@ const solidNamespace = 'http://www.w3.org/ns/solid/terms#'
 const rdfNamespace = 'http://www.w3.org/1999/02/22-rdf-syntax-ns#'
 
 export const n3Parser = (input, uri, type) => {
-	const parser = new Parser({
-        baseIRI: uri,
-        blankNodePrefix: '',
-        format: type
-    })
-    let prefixes = Object.create(null) // clean object without prototype
-    const quads = parser.parse(input, null, (prefix,url) => {
-        prefixes[prefix] = url.id
-    })
-    return { quads, prefixes }
+	// N3 scopes source labels separately from generated identifiers.
+	// An empty prefix lets a label such as _:n3-0 alias an inline node.
+	const parser = new Parser({baseIRI: uri, format: type})
+	const prefixes = Object.create(null)
+	const quads = parser.parse(input, null, (prefix,url) => {
+		prefixes[prefix] = url.id
+	})
+	return {quads, prefixes}
 }
 
 // N3's default encoder relativizes before checking prefixes. Override its term
@@ -199,6 +197,10 @@ export const n3Writer = (source) => {
 		Object.entries(source.subjects).forEach(([id,subject]) => {
 			writeProperties(namedNode(id), subject)
 		})
+
+		for (const root of source.anonymousSubjects ?? []) {
+			getBlankNode(root)
+		}
 
 		writer.end((error, result) => {
 			if (!error) {
